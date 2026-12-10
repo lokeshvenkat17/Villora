@@ -1,0 +1,9 @@
+{
+  "name": "@villora/tooling",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Shared strict TypeScript compiler settings. Configuration only; no runtime code.",
+  "files": [
+    "tsconfig.base.json"
+  ]
+}

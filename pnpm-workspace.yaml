@@ -1,0 +1,18 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Expo supports pnpm isolated installs from SDK 54, but React Native native builds are the most
+# common source of resolution errors. Use the hoisted linker (Expo's documented fallback) and
+# revisit when the app has real native dependencies. Verify with `pnpm why react-native`.
+nodeLinker: hoisted
+
+# Dependency lifecycle scripts are denied unless listed here. Add `true` only after reviewing the
+# package's script.
+allowBuilds:
+  # Ships prebuilt per-platform binaries; its install script only compiles from source as a fallback.
+  # It arrives through the jest-expo test tooling and is not needed on macOS arm64 or Linux x64 CI.
+  '@parcel/watcher': false
+
+# pnpm's default release-age gate (packages must be at least one day old) is intentionally left in
+# force. Do not add minimumReleaseAgeExclude entries to get a brand-new release; pin the previous one.

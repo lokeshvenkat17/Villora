@@ -1,0 +1,25 @@
+{
+  "name": "villora",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Villora monorepo root. Application packages live under apps/ and packages/.",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24.3.0"
+  },
+  "scripts": {
+    "gen:api-client": "pnpm --filter @villora/api-client run generate",
+    "lint": "pnpm -r --if-present run lint",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "build:admin": "pnpm --filter @villora/admin run build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "demo": "pnpm gen:api-client && pnpm --filter @villora/mobile web",
+    "demo:build": "pnpm gen:api-client && pnpm --filter @villora/mobile web:export",
+    "demo:serve": "pnpm --filter @villora/mobile web:serve",
+    "test": "pnpm -r --if-present run test"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
+  }
+}

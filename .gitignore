@@ -1,0 +1,66 @@
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Secrets and local environment. Never commit these.
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+secrets.json
+*.local
+
+# Database exports and backups (may contain personal data)
+*.dump
+*.sql.gz
+*.backup
+backups/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+coverage/
+*.binlog
+.vs/
+
+# Node / TypeScript
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+dist/
+build/
+coverage/
+npm-debug.log*
+pnpm-debug.log*
+
+# Next.js admin
+apps/admin/.next/
+apps/admin/out/
+apps/admin/next-env.d.ts
+
+# Expo / React Native (native projects are generated: Continuous Native Generation)
+apps/mobile/.expo/
+apps/mobile/android/
+apps/mobile/ios/
+apps/mobile/*.apk
+apps/mobile/*.aab
+apps/mobile/*.ipa
+apps/mobile/web-build/
+apps/mobile/expo-env.d.ts
+
+# Generated TypeScript client output (regenerated from contracts/openapi)
+packages/api-client/src/generated/
+# Local government source evidence and derivatives; review rights before redistribution.
+/.local/lgd/
