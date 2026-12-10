@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Superseded runs are cancelled to stay inside the included GitHub Free minutes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  backend:
+    name: Backend (.NET) and OpenAPI contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      # CI=true makes restore run in locked mode against the committed packages.lock.json files.
+      - name: Restore (locked)
+        run: dotnet restore services/api/Villora.slnx
+
+      - name: Format check
+        run: dotnet format services/api/Villora.slnx --verify-no-changes --no-restore
+
+      - name: Build (generates contracts/openapi/villora-v1.json)
+        run: dotnet build services/api/Villora.slnx --configuration Release --no-restore
+
+      # Docker is available on ubuntu-latest, so the PostgreSQL integration test must run, not skip.
+      - name: Test (unit, integration with PostgreSQL, architecture)
+        run: dotnet test --solution services/api/Villora.slnx --configuration Release --no-build
+
+      - name: Vulnerable NuGet packages (including transitive)
+        run: |
+          dotnet list services/api/Villora.slnx package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "Vulnerable packages found"; exit 1
+          fi
+
+      - name: Committed OpenAPI contract matches the code
+        run: git diff --exit-code -- contracts/openapi
+
+      - name: Select base contract for breaking-change diff
+        if: github.event_name == 'pull_request'
+        id: base
+        run: |
+          if git cat-file -e "origin/${{ github.base_ref }}:contracts/openapi/villora-v1.json" 2>/dev/null; then
+            git show "origin/${{ github.base_ref }}:contracts/openapi/villora-v1.json" > "$RUNNER_TEMP/base-openapi.json"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No base contract yet (first introduction); skipping breaking-change diff."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: OpenAPI breaking-change check (oasdiff)
+        if: github.event_name == 'pull_request' && steps.base.outputs.found == 'true'
+        uses: oasdiff/oasdiff-action/breaking@14ca7009a63c417dfe27b7c44359c4bcccaf8eee # v0.2.1
+        with:
+          base: ${{ runner.temp }}/base-openapi.json
+          revision: contracts/openapi/villora-v1.json
+          fail-on: ERR
+
+  web:
+    name: TypeScript (mobile, admin, api-client)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      # Fails if pnpm-lock.yaml is missing or stale. Generate it once with `pnpm install` and commit it.
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate TypeScript API client from the OpenAPI contract
+        run: pnpm gen:api-client
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Test (Jest suites for translations, demo data, state, components)
+        run: pnpm test
+
+      - name: Build static admin export
+        run: pnpm build:admin
+
+      - name: Build the resident web demo (Expo web export)
+        run: pnpm --filter @villora/mobile web:export
+
+      - name: Dependency audit (high and above)
+        run: pnpm audit --audit-level high
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Free for personal-account repositories. An organization-owned repository needs a license key.
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
