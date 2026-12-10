@@ -38,3 +38,18 @@ villora-geo rollback --target <prior-revision> --expect-head <published-revision
 ## Next gate
 
 A human should deliver the state-specific original exports, release/vintage evidence and reuse review described in the register. Run row-level validation once originals are available and obtain sign-off on the manifest. Then propose a local dry-run importer with synthetic negative tests for missing parent, ambiguous duplicate, changed code, unmapped village, stale base, interrupted import and replay. Persistence and the first EF migration require separate explicit approval. No local or hosted schema needs to change to finish evidence review.
+
+## Evidence update, 10 December 2026
+
+The six actual LGD exports (see source register, Acquisitions 2 and 3) refine the seed design above. The table above is unchanged; apply these notes when building task 1b.
+
+- **Sources per seed file:**
+  - `states.csv`: All States of India register (`.xlsx`; numeric code cells read as integer strings).
+  - `districts`, `subdistricts`, `revenue_villages`, `gram_panchayats`: the four SpreadsheetML state-bundle reports.
+  - `village_gp_coverage.csv`: the Village To Gram Panchayat Mapping report.
+- **The `.xls` exports are SpreadsheetML XML**, and the state register is OOXML. Read them with a streaming XML parser and never through a spreadsheet application that may coerce codes. The read-only validator is the reference adapter: [`tools/validate_lgd_exports.py`](tools/validate_lgd_exports.py), adapter v2.
+- **Coverage edges:** 20,175 distinct pairs, and up to 8 GPs for one village. `coverage_extent`, `effective_from` and `effective_to` are **not supplied**. Store them as null or unknown, never default them to "whole" or the import date.
+- **688 villages have no GP row.** Store them with no coverage edge and a reportable "no LGD mapping" state. Do not create a placeholder GP.
+- **Local names:** the mapping and state register supply none usable for AP. The village export's `In Local` column is mostly empty. Import local names into `place_names` with `source_language = unknown` and a detected-script attribute; `te` requires review.
+- **Type every key:** 297 Mandal Panchayat codes equal subdistrict codes. Keep Zilla Parishad and Mandal Panchayat rows in their own typed tables or as typed local-body rows with the PRI parent edge, separate from district and subdistrict.
+- **Vintage:** record three generation times (bundle, register, mapping) and an unknown publisher revision. A dry run should flag any later re-download whose cross-file joins stop matching.

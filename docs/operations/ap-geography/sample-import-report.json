@@ -39,5 +39,6 @@
   },
   "rowCounts": {"examinedCurrentEntityRows": 0, "distinctCodes": null, "orphans": null, "duplicates": null, "rejectedRows": null, "teluguCoverage": null},
   "rowFailureRecordShape": ["batchId", "resourceRole", "sheetOrJsonPath", "rowLocator", "field", "reasonCode"],
-  "outcome": {"databaseRowsWritten": 0, "communitiesActivated": 0, "eligibleForPromotion": false, "reviewSignOff": null}
+  "outcome": {"databaseRowsWritten": 0, "communitiesActivated": 0, "eligibleForPromotion": false, "reviewSignOff": null},
+  "supersededBy": {"note": "Historical preflight record, kept unchanged. Row-level validation now exists.", "fourExportValidation": "validation-2026-12-10.json", "sixExportValidation": "validation-2026-12-10-six-exports.json"}
 }

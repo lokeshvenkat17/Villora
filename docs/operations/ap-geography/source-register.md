@@ -142,3 +142,70 @@ Open items:
 - The ZP/MP count differences against the 30 November report.
 - Telugu provenance.
 - Whether `Un-Inhabitant` and `Forest` villages should be selectable.
+
+## Acquisition 3: state register and village→GP mapping, 10 December 2026
+
+Added 10 December 2026. Acquisitions 1 and 2 above are unchanged.
+
+**What was acquired.** The product owner made two further manual exports from the canonical [Download Directory](https://lgdirectory.gov.in/downloadDirectory.do), completing the CAPTCHA by hand. The selections below are as reported by the owner. Byte-identical, read-only copies are staged under ignored `.local/lgd/`, and the local manifest (v2) records both.
+
+| Role and selection | File (POSIX name) | Format (verified) | Bytes | SHA-256 | Data rows |
+|---|---|---|---:|---|---:|
+| State register: **Download Directory (one entity at a time) → All States of India** | `All_Stateof_India_2026-12-10_22-32-07.xlsx` | Office Open XML workbook written by Apache POI; one worksheet `allStateofIndia`; ZIP integrity passed | 5,651 | `259557ddc3cd0d717258ea562499e2ae53eeb317d14f2d64c8bae59a5546f4f1` | 36 |
+| Village→GP mapping: **Download All Entities of State → Andhra Pradesh → Gram Panchayat Mapping to village** | `villageGramPanchayatMapping2026:12:10:22:34:11:558.xls` | XML Spreadsheet 2003 (SpreadsheetML), UTF-8; one worksheet `Report` | 28,761,623 | `74f80b21978ce0f9724ca7d2d7a3ec251d0b2214de8e6e1d899521dbce9af742` | 20,863 |
+
+The mapping file name was given as `…2026/12/10/22/34/11/558.xls`. On disk it uses `:`, which Finder displays as `/`.
+
+**Generation times.**
+- State register: workbook created **2026-12-10T17:02:07Z**, consistent with its file name (22:32:07 IST).
+- Mapping: footer `Dec 10, 2026, 10:34 PM`; staged as retrieved 17:04:11Z from the filename.
+- Neither file has a release number or effective date, so the publisher revision is still **unknown**. The mapping was generated about seven hours after the four-file bundle.
+
+**Fields.**
+- **State register:** `State Code, State Version, State Name (In English), State Name (In Local), Census 2001 Code, Census 2011 Code, State or UT`. Codes are *numeric* cells (`28.0`). The adapter reads `N.0` as the integer string `N` and treats any other numeric text as a finding. Leading zeros cannot exist in such cells.
+- **Mapping:** district, subdistrict and village codes, English names and Census 2011/2001 codes, then `Local Body Code, Local Body Name (In English)`. One row per village–local body pair; a village with no local body has a row with both local-body cells blank.
+- **The mapping has no local-language names, no coverage extent or kind, no effective dates and no local-body type column.**
+
+### Validation of all six inputs
+
+Tool: [`tools/validate_lgd_exports.py`](tools/validate_lgd_exports.py), adapter **v2** (`lgd-spreadsheetml-2003+ooxml/2`, SHA-256 `214687c7…7aed`). v2 adds `--state` and `--mapping` roles, and on the four-file bundle it reproduces the v1 result exactly apart from the adapter version and an added layout field. Run at 2026-12-10T17:17:27Z; two runs were byte-identical. Summary: [`validation-2026-12-10-six-exports.json`](validation-2026-12-10-six-exports.json). The earlier [`validation-2026-12-10.json`](validation-2026-12-10.json) is kept as the v1 record. All counts are computed from the files. Database rows written: 0.
+
+**Verified facts**
+- **State register:** 36 unique codes (28 `S`, 8 `U`), no duplicate code or English name. Andhra Pradesh is exactly one row: code `28`, version `2`, Census 2001 and 2011 codes `28`, type `S`. This matches the code printed in all five AP report titles.
+- **Mapping integrity:** every mapping row's village code exists in the village export. Its district, subdistrict, English name and Census 2011 code equal the village export, and every local-body code is a **type 3 Grama Panchayat** in the PRI export whose name matches. There are no duplicate pairs, unresolved bodies, wrong-type bodies, missing codes or orphans. No village appears both with a blank row and with a GP.
+- **Coverage:** all 17,957 villages appear in the mapping. **17,269 (96.2%) have at least one GP**, giving 20,175 distinct village–GP pairs. **688 villages have only a blank local body**: 639 Inhabitant, 47 Un-Inhabitant, 2 Forest. They span 175 mandals in all 28 districts.
+- **Cardinality:**
+  - Villages per GP count: 15,104 villages have 1 GP, 1,629 have 2, 398 have 3, and 140 have 4–8.
+  - GPs per village count: 10,423 GPs cover 1 village, 2,904 cover 2 or more, and one covers 51.
+  - All 13,327 GPs in the PRI export cover at least one village.
+  - No village is mapped to GPs under different Mandal Panchayats.
+- **Hierarchy closure:** State 28 → 28 districts → 688 subdistricts → 17,957 villages, with no orphans at any level (also Acquisition 2).
+
+**Findings (not errors in the source)**
+- **A village can belong to several GPs**, so a single `gram_panchayat_id` column on village would lose data. Coverage must be an edge table.
+- **The 688 unmapped villages are missing evidence, not proof that a village has no GP.** 96 have urban-style name suffixes (`Ct`, `Og`, `U`, `R`, `Rural`); others are tribal hamlet names; 24 are `… Part`. Their status is not explained, so record them as "no GP mapping in LGD" and assign none.
+- The 132 same-name groups from Acquisition 2 remain the only row-level findings.
+- **Local names in the state register** (if displayed): 29 of 36 are upper-case Latin copies of the English name, including Andhra Pradesh (`ANDHRA PRADESH`). Only one, Telangana's, is in Telugu script. There is **no official Telugu name for the AP state row**.
+
+**Unknowns**
+- Publisher revision and effective date for all six files.
+- Whether the bundle (3:31 PM) and the mapping (10:34 PM) share a vintage. No drift was detected at village level, but GP-level changes between the two cannot be ruled out.
+- The meaning of a blank local body: urban area, unassigned village, or a data gap.
+- The meaning of `Village Version` and `State Version`.
+- Coverage extent or partiality for villages mapped to several GPs.
+- The reason for the ZP and MP count differences against the 30 November report (23 vs 28, 660 vs 663).
+- Any reorganisation history.
+
+**Assumptions to confirm**
+- A village–GP row means the GP's jurisdiction includes at least part of that village. The file does not say whole or part.
+- The PRI type 3 code space and the mapping's local-body code space are the same; every code resolved, which supports this.
+
+### Updated rights and readiness
+
+The rights position is unchanged. No file carries its own licence notice. LGD's copyright terms permit accurate reproduction with prominent acknowledgement but do not expressly cover redistributing a transformed seed. Raw exports, staged copies, the manifest and row-level findings stay out of Git.
+
+**Readiness:** all six inputs are present and structurally consistent, and the evidence gate in [import-handoff.md](import-handoff.md) is met for a **local** dry-run design. Remaining blockers for any hosted use:
+- Publisher vintage confirmation.
+- A rights decision on transformed data.
+- A product decision on how the 688 unmapped villages and the `Un-Inhabitant`/`Forest` statuses behave.
+- A human Telugu review before showing local names as Telugu.
