@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Villora.SharedKernel\Villora.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

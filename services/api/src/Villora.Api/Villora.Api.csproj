@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <UserSecretsId>villora-api-dev</UserSecretsId>
+    <!-- Build-time OpenAPI generation writes the reviewed contract used for diffing and client generation. -->
+    <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
+    <OpenApiDocumentsDirectory>$(MSBuildThisFileDirectory)..\..\..\..\contracts\openapi</OpenApiDocumentsDirectory>
+    <OpenApiGenerateDocumentsOptions>--file-name villora-v1</OpenApiGenerateDocumentsOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Villora.SharedKernel\Villora.SharedKernel.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Identity\Villora.Modules.Identity.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Geography\Villora.Modules.Geography.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Community\Villora.Modules.Community.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Announcements\Villora.Modules.Announcements.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Events\Villora.Modules.Events.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Directory\Villora.Modules.Directory.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Trust\Villora.Modules.Trust.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Moderation\Villora.Modules.Moderation.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Media\Villora.Modules.Media.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Notifications\Villora.Modules.Notifications.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Administration\Villora.Modules.Administration.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Audit\Villora.Modules.Audit.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,25 @@
+# Local development only. Synthetic data only: never load real personal data into this database.
+# Usage: cp .env.example .env  (set a password), then `docker compose up -d` from this directory.
+name: villora-dev
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: villora
+      POSTGRES_USER: villora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/compose/.env (copy .env.example)}
+    ports:
+      # Loopback only: the dev database must not be reachable from the network.
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - villora-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U villora -d villora']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  villora-postgres-data:

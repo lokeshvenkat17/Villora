@@ -1,0 +1,72 @@
+using Villora.Api.Health;
+using Villora.Api.Hosting;
+using Villora.Api.Logging;
+using Villora.Api.Persistence;
+
+// Controlled release step. Handled before building the web host so it never starts a server.
+if (args.Length > 0 && args[0] == MigrationCommand.Name)
+{
+    return await MigrationCommand.RunAsync(args[1..]);
+}
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.AddVilloraLogging();
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.AddServerHeader = false;
+    // Image uploads go directly to object storage, so API request bodies stay small.
+    kestrel.Limits.MaxRequestBodySize = 1024 * 1024;
+});
+
+builder.Services.AddVilloraProblemDetails(builder.Configuration);
+builder.Services.AddVilloraCors();
+builder.Services.AddVilloraPersistence(builder.Configuration);
+builder.Services.AddOpenApi("v1", options =>
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info.Title = "Villora API";
+        document.Info.Version = "1.0.0";
+        DescribeProblemExtensions(document);
+        return Task.CompletedTask;
+    }));
+
+var app = builder.Build();
+
+app.UseVilloraHttpPipeline();
+app.UseVilloraCors();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+var v1 = app.MapGroup("/api/v1");
+v1.MapHealthEndpoints();
+
+await app.RunAsync();
+return 0;
+
+// RFC 9457 extension members that every Villora problem response carries.
+static void DescribeProblemExtensions(Microsoft.OpenApi.OpenApiDocument document)
+{
+    if (document.Components?.Schemas is { } schemas
+        && schemas.TryGetValue("ProblemDetails", out var schema)
+        && schema is Microsoft.OpenApi.OpenApiSchema problem)
+    {
+        problem.Properties ??= new Dictionary<string, Microsoft.OpenApi.IOpenApiSchema>();
+        problem.Properties["code"] = new Microsoft.OpenApi.OpenApiSchema
+        {
+            Type = Microsoft.OpenApi.JsonSchemaType.String,
+            Description = "Stable machine-readable Villora error code.",
+        };
+        problem.Properties["traceId"] = new Microsoft.OpenApi.OpenApiSchema
+        {
+            Type = Microsoft.OpenApi.JsonSchemaType.String,
+            Description = "Correlation ID for this request; quote it in support requests.",
+        };
+    }
+}
+
+// Exposed for WebApplicationFactory-based tests.
+public partial class Program;

@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Villora.Api/Villora.Api.csproj" />
+    <Project Path="src/Villora.Modules.Administration/Villora.Modules.Administration.csproj" />
+    <Project Path="src/Villora.Modules.Announcements/Villora.Modules.Announcements.csproj" />
+    <Project Path="src/Villora.Modules.Audit/Villora.Modules.Audit.csproj" />
+    <Project Path="src/Villora.Modules.Community/Villora.Modules.Community.csproj" />
+    <Project Path="src/Villora.Modules.Directory/Villora.Modules.Directory.csproj" />
+    <Project Path="src/Villora.Modules.Events/Villora.Modules.Events.csproj" />
+    <Project Path="src/Villora.Modules.Geography/Villora.Modules.Geography.csproj" />
+    <Project Path="src/Villora.Modules.Identity/Villora.Modules.Identity.csproj" />
+    <Project Path="src/Villora.Modules.Media/Villora.Modules.Media.csproj" />
+    <Project Path="src/Villora.Modules.Moderation/Villora.Modules.Moderation.csproj" />
+    <Project Path="src/Villora.Modules.Notifications/Villora.Modules.Notifications.csproj" />
+    <Project Path="src/Villora.Modules.Trust/Villora.Modules.Trust.csproj" />
+    <Project Path="src/Villora.SharedKernel/Villora.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Villora.ArchitectureTests/Villora.ArchitectureTests.csproj" />
+    <Project Path="tests/Villora.IntegrationTests/Villora.IntegrationTests.csproj" />
+    <Project Path="tests/Villora.UnitTests/Villora.UnitTests.csproj" />
+  </Folder>
+</Solution>
