@@ -1,0 +1,229 @@
+{
+  "app": {
+    "name": "Villora",
+    "tagline": "Your village at a glance"
+  },
+  "languages": {
+    "en": "English",
+    "te": "తెలుగు"
+  },
+  "common": {
+    "back": "Back",
+    "close": "Close",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "language": "Language"
+  },
+  "demo": {
+    "banner": "Demonstration with fictional sample data. Nothing is published or sent.",
+    "badge": "Demo",
+    "localOnly": "Demo: stored on this device only.",
+    "fictionalVillage": "Fictional sample village",
+    "sampleSource": "Sample data (fictional)",
+    "demoOrg": "Demo organization"
+  },
+  "nav": {
+    "home": "Home",
+    "community": "Community",
+    "create": "Create",
+    "notifications": "Notifications",
+    "more": "More"
+  },
+  "a11y": {
+    "logo": "Villora logo",
+    "switchVillage": "Switch village. Current village: {{village}}",
+    "viewDetails": "View details: {{title}}",
+    "unreadNotification": "Unread"
+  },
+  "welcome": {
+    "title": "Welcome to Villora",
+    "subtitle": "Notices, events and local information for your village, in one place.",
+    "languagePrompt": "Choose your language",
+    "start": "Start the demo",
+    "noSignIn": "No sign-in and no phone number needed in this demo.",
+    "notReal": "This is a demonstration with fictional villages. It is not connected to a real service."
+  },
+  "village": {
+    "title": "Choose a village",
+    "titleSwitch": "Switch village",
+    "subtitle": "Pick a sample village to explore. You can change it any time.",
+    "select": "Select {{name}}",
+    "selected": "Selected",
+    "contextNote": "The selected village only changes what you see. It does not give you any permissions.",
+    "cancel": "Cancel"
+  },
+  "home": {
+    "importantNotices": "Important notices",
+    "upcomingEvents": "Upcoming events",
+    "villageInfo": "Village information",
+    "fromCommunity": "From the community",
+    "seeAll": "See all",
+    "nothingImportant": "No important notices right now.",
+    "noEvents": "No upcoming events."
+  },
+  "community": {
+    "title": "Community",
+    "filterLabel": "Filter by type",
+    "filterAll": "All",
+    "filterPosts": "Discussions",
+    "filterAnnouncements": "Notices",
+    "filterEvents": "Events",
+    "empty": "Nothing to show here yet."
+  },
+  "post": {
+    "helpful": "Helpful",
+    "helpfulCount": "Helpful · {{n}}",
+    "comments": "Comments: {{n}}",
+    "by": "By {{name}}",
+    "sampleResident": "Sample resident",
+    "category": {
+      "update": "Update",
+      "discussion": "Discussion",
+      "farming": "Farming",
+      "culture": "Culture",
+      "question": "Question",
+      "thanks": "Thanks"
+    }
+  },
+  "announcements": {
+    "title": "Announcements",
+    "filterCategory": "Filter by category",
+    "importantOnly": "Important only",
+    "all": "All",
+    "issuedBy": "Issued by {{name}}",
+    "published": "Published {{date}}",
+    "validUntil": "Valid until {{date}}",
+    "corrected": "Corrected {{date}}",
+    "correctionHistory": "Correction history",
+    "correctionReason": "Reason: {{reason}}",
+    "originalPublished": "Original notice published {{date}}",
+    "languageFallback": "This notice is not available in your language. Shown in {{language}}.",
+    "empty": "No announcements match these filters.",
+    "priority": {
+      "important": "Important",
+      "general": "General"
+    },
+    "category": {
+      "water": "Water",
+      "health": "Health",
+      "education": "Education",
+      "panchayat": "Panchayat",
+      "agriculture": "Agriculture",
+      "transport": "Transport"
+    }
+  },
+  "events": {
+    "title": "Events",
+    "upcoming": "Upcoming",
+    "when": "When",
+    "where": "Where",
+    "organizer": "Organized by {{name}}",
+    "rsvpPrompt": "Will you attend?",
+    "going": "I'm going",
+    "interested": "Interested",
+    "youAreGoing": "You are going",
+    "youAreInterested": "You are interested",
+    "clearRsvp": "Remove my response",
+    "goingCount": "{{n}} going",
+    "interestedCount": "{{n}} interested",
+    "accessibility": "Accessibility",
+    "remindersUnavailable": "Event reminders are not available in this preview.",
+    "empty": "No upcoming events.",
+    "rsvpSimulated": "Demo: your response is stored on this device only. The organizer is not notified.",
+    "endsAt": "Ends {{time}}"
+  },
+  "directory": {
+    "title": "Village information",
+    "subtitle": "Public places and services (sample data)",
+    "filterLabel": "Filter by category",
+    "all": "All",
+    "hours": "Hours",
+    "where": "Where",
+    "services": "Services",
+    "lastReviewed": "Last reviewed {{date}}",
+    "source": "Source: {{source}}",
+    "noContact": "Contact numbers are not included in the demo.",
+    "category": {
+      "panchayat": "Panchayat",
+      "health": "Health",
+      "school": "School",
+      "transport": "Transport",
+      "utility": "Public services"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "newAnnouncement": "New notice: {{title}}",
+    "upcomingEvent": "Upcoming event: {{title}}",
+    "markAllRead": "Mark all as read",
+    "empty": "You are all caught up.",
+    "pushNote": "Push notifications are not enabled in this demo."
+  },
+  "create": {
+    "title": "Create",
+    "postingTo": "For {{village}}",
+    "previewRule": "In the preview, only approved contributors can publish. This demo only saves drafts on your device.",
+    "category": "Category",
+    "bodyLabel": "What would you like to share?",
+    "bodyPlaceholder": "Write in Telugu or English",
+    "postLanguage": "Language of your post",
+    "saveDraft": "Save draft on this device",
+    "draftSaved": "Draft saved on this device. It has not been published.",
+    "drafts": "Your drafts",
+    "noDrafts": "No drafts yet.",
+    "draftStatus": "Draft · not published",
+    "delete": "Delete",
+    "emptyBody": "Write something first.",
+    "tooLong": "The draft is too long."
+  },
+  "more": {
+    "title": "More",
+    "profile": "Profile and privacy",
+    "villageInfo": "Village information",
+    "announcements": "Announcements",
+    "events": "Events",
+    "language": "Language",
+    "switchVillage": "Switch village",
+    "about": "About this demo",
+    "reset": "Reset demo data",
+    "resetHelp": "This clears your language, village, responses and drafts on this device.",
+    "resetConfirm": "Reset",
+    "cancel": "Cancel"
+  },
+  "about": {
+    "title": "About this demo",
+    "intro": "Villora is a demonstration. The villages, people, notices and events are fictional.",
+    "local": "Reactions, responses and drafts are stored only on this device. Nothing is sent to a server.",
+    "simulatedTitle": "Simulated in this demo",
+    "simulated": {
+      "signIn": "Sign-in (no real phone verification)",
+      "content": "Villages, notices, events and posts",
+      "interactions": "Reactions, event responses and drafts",
+      "notifications": "Notifications"
+    },
+    "serverTitle": "Server connection",
+    "notConfigured": "No server address is configured. The demo runs entirely on sample data.",
+    "checking": "Checking the server…",
+    "apiOnline": "Server reachable",
+    "apiOffline": "Server not reachable. The demo keeps working with sample data.",
+    "dbReady": "Database ready",
+    "dbNotReady": "Database not ready",
+    "version": "Version {{version}} ({{profile}})"
+  },
+  "profile": {
+    "title": "Profile",
+    "demoUser": "Demo Resident",
+    "sampleAccount": "Sample account (not a real person)",
+    "yourVillages": "Your villages",
+    "selectedVillage": "Selected village",
+    "privacyTitle": "Privacy",
+    "privacyPhone": "Phone number: never shown to others. This demo does not use a real phone number.",
+    "privacyFollow": "Following a village does not prove that you live there.",
+    "authNote": "Preview sign-in does not verify a real phone number.",
+    "intent": {
+      "resident": "Resident (self-declared)",
+      "follower": "Follower",
+      "nativeAway": "From here, living elsewhere"
+    }
+  }
+}
