@@ -16,3 +16,9 @@ allowBuilds:
 
 # pnpm's default release-age gate (packages must be at least one day old) is intentionally left in
 # force. Do not add minimumReleaseAgeExclude entries to get a brand-new release; pin the previous one.
+
+overrides:
+  # Security: cross-spawn <7.1.1 has Windows command/argument injection advisories (pnpm audit, Dec 2026).
+  # Every dependent (eslint 9, @expo/spawn-async, execa, foreground-child, @react-native/debugger-shell)
+  # declares ^7.0.x, so a same-major floor is compatible. Remove once dependents require >=7.1.1.
+  cross-spawn: ^7.1.1
