@@ -1,0 +1,6 @@
+# Each entry ignores exactly one historical finding (commit:file:rule:line). Never add patterns or paths.
+#
+# 4602dc8 added an unsigned, synthetic JWT literal ({"alg":"RS256"}.{"sub":"123456"}."signature") as a test
+# fixture. It is not a credential. The test now builds the token at runtime; the commit is on public main
+# and is not rewritten.
+4602dc8d9320e0cd50b0bad615e3f3879d61aff3:services/api/tests/Villora.UnitTests/SensitiveDataRedactorTests.cs:jwt:42
