@@ -1,0 +1,228 @@
+{
+  "reportType": "task-1a-row-validation",
+  "adapterVersion": "lgd-spreadsheetml-2003/1",
+  "scope": "Andhra Pradesh (LGD state code 28, from report titles)",
+  "databaseRowsWritten": 0,
+  "inputs": {
+    "district": {
+      "file": "districtofSpecificState2026:12:10:15:31:12:395.xls",
+      "bytes": 30541,
+      "sha256": "6577d74e72e6571f320ca4c7789d50eeeb82a9a7c612a620e1ea9cc004fd2f76",
+      "actualFormat": "XML Spreadsheet 2003 (SpreadsheetML), UTF-8, single worksheet 'Report'",
+      "reportTitle": "All Districts of Andhra Pradesh(State Code:28) State",
+      "footerAsDisplayed": [
+        "Dec 10, 2026, 3:31 PM"
+      ],
+      "dataRows": 28
+    },
+    "subdistrict": {
+      "file": "subDistrictofSpecificState2026:12:10:15:31:12:481.xls",
+      "bytes": 578673,
+      "sha256": "20cc4b0b362fe7d7c68d453a9c55d16776a36489cdb15e1a7dfa029bae02d737",
+      "actualFormat": "XML Spreadsheet 2003 (SpreadsheetML), UTF-8, single worksheet 'Report'",
+      "reportTitle": "All Subdistricts of Andhra Pradesh(State Code:28) State",
+      "footerAsDisplayed": [
+        "Dec 10, 2026, 3:31 PM"
+      ],
+      "dataRows": 688
+    },
+    "village": {
+      "file": "villageofSpecificState2026:12:10:15:31:14:892.xls",
+      "bytes": 20376178,
+      "sha256": "4d17b923cb4cd8f2ad0c375d5d0083315ddd3e52e188d68ac230cb48b695709b",
+      "actualFormat": "XML Spreadsheet 2003 (SpreadsheetML), UTF-8, single worksheet 'Report'",
+      "reportTitle": "All Villages of Andhra Pradesh(State code : 28) State",
+      "footerAsDisplayed": [
+        "Dec 10, 2026, 3:31 PM"
+      ],
+      "dataRows": 17957
+    },
+    "pri": {
+      "file": "priLbSpecificState2026:12:10:15:31:16:505.xls",
+      "bytes": 11312326,
+      "sha256": "31fa2ac497d46f8f18f1f11048a7d27220d07ceb4ac1d01cf3e843e89f4d3c47",
+      "actualFormat": "XML Spreadsheet 2003 (SpreadsheetML), UTF-8, single worksheet 'Report'",
+      "reportTitle": "PRI Local bodies of Andhra Pradesh(State Code:28) State",
+      "footerAsDisplayed": [
+        "Dec 10, 2026, 3:31 PM"
+      ],
+      "dataRows": 14018
+    }
+  },
+  "findingCounts": {
+    "village:same_name_same_subdistrict": 132
+  },
+  "findingSamples": {
+    "village:same_name_same_subdistrict": [
+      {
+        "row": null,
+        "field": "Village Name",
+        "detail": "subdistrict 4845: codes 584149,584333"
+      },
+      {
+        "row": null,
+        "field": "Village Name",
+        "detail": "subdistrict 4845: codes 584267,584253,584185,584336,584313"
+      },
+      {
+        "row": null,
+        "field": "Village Name",
+        "detail": "subdistrict 4845: codes 584224,584228"
+      },
+      {
+        "row": null,
+        "field": "Village Name",
+        "detail": "subdistrict 4845: codes 584160,584246"
+      },
+      {
+        "row": null,
+        "field": "Village Name",
+        "detail": "subdistrict 4845: codes 584366,584335"
+      },
+      {
+        "row": null,
+        "field": "Village Name",
+        "detail": "subdistrict 4845: codes 584255,584331"
+      },
+      {
+        "row": null,
+        "field": "Village Name",
+        "detail": "subdistrict 4845: codes 584345,584372"
+      },
+      {
+        "row": null,
+        "field": "Village Name",
+        "detail": "subdistrict 4845: codes 584213,584254"
+      },
+      {
+        "row": null,
+        "field": "Village Name",
+        "detail": "subdistrict 4845: codes 584272,584104"
+      },
+      {
+        "row": null,
+        "field": "Village Name",
+        "detail": "subdistrict 4845: codes 584111,584223,584261"
+      }
+    ]
+  },
+  "district": {
+    "distinctCodes": 28,
+    "withoutSubdistricts": [],
+    "names": {
+      "englishPresent": 28,
+      "englishMissing": 0,
+      "localScript": {
+        "latin": 22,
+        "telugu": 6
+      },
+      "localIdenticalToEnglish": 22,
+      "cellsWithLeadingOrTrailingWhitespace": 0
+    },
+    "census2011": {
+      "all_zero_placeholder": 13,
+      "value": 13,
+      "empty": 2,
+      "duplicate_nonzero_values": 0
+    },
+    "census2001": {
+      "empty": 15,
+      "value": 13,
+      "duplicate_nonzero_values": 0
+    }
+  },
+  "subdistrict": {
+    "distinctCodes": 688,
+    "perDistrictMinMax": [
+      11,
+      40
+    ],
+    "withoutVillages": [],
+    "names": {
+      "englishPresent": 688,
+      "englishMissing": 0,
+      "localScript": {
+        "empty": 578,
+        "latin": 66,
+        "telugu": 44
+      },
+      "localIdenticalToEnglish": 66,
+      "cellsWithLeadingOrTrailingWhitespace": 0
+    },
+    "census2011": {
+      "value": 667,
+      "all_zero_placeholder": 21,
+      "duplicate_nonzero_values": 0
+    }
+  },
+  "village": {
+    "distinctCodes": 17957,
+    "status": {
+      "Inhabitant": 17878,
+      "Forest": 2,
+      "Un-Inhabitant": 77
+    },
+    "remarks": {},
+    "names": {
+      "englishPresent": 17957,
+      "englishMissing": 0,
+      "localScript": {
+        "empty": 17565,
+        "telugu": 363,
+        "latin": 20,
+        "latin+telugu": 9
+      },
+      "localIdenticalToEnglish": 19,
+      "cellsWithLeadingOrTrailingWhitespace": 0
+    },
+    "englishNamesRepeatedAnywhereInAp": 1656,
+    "villagesSharingANameWithinTheirSubdistrict": 281,
+    "census2011": {
+      "value": 17488,
+      "all_zero_placeholder": 469,
+      "duplicate_nonzero_values": 1
+    },
+    "census2001": {
+      "value": 17467,
+      "empty": 490,
+      "duplicate_nonzero_values": 5
+    }
+  },
+  "pri": {
+    "distinctCodes": 14018,
+    "byType": {
+      "1:Zilla Parishad": 28,
+      "2:Mandal Panchayat": 663,
+      "3:Grama Panchayat": 13327
+    },
+    "parentResolution": {
+      "zp:no_parent": 28,
+      "type2:ok": 663,
+      "type3:ok": 13327
+    },
+    "zillaParishadsWithoutMandalPanchayat": [],
+    "mandalPanchayatsWithoutGramPanchayat": [],
+    "gpParentCodesThatAlsoExistAsSubdistrictCodes": 5370,
+    "gpEnglishNamesRepeated": 1135,
+    "names": {
+      "englishPresent": 14018,
+      "englishMissing": 0,
+      "localScript": {
+        "telugu": 12276,
+        "latin": 1693,
+        "latin+telugu": 39,
+        "empty": 10
+      },
+      "localIdenticalToEnglish": 1693,
+      "cellsWithLeadingOrTrailingWhitespace": 0
+    },
+    "villageCoverageEvidence": "none: this export has no village codes; village-to-GP mapping is a separate LGD export"
+  },
+  "crossTypeCodeCollisions": {
+    "district_vs_subdistrict": 0,
+    "subdistrict_vs_village": 0,
+    "village_vs_localbody": 0,
+    "subdistrict_vs_localbody": 297,
+    "district_vs_localbody": 0
+  }
+}
