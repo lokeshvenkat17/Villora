@@ -14,4 +14,8 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Synthetic LGD-shaped fixtures shared by unit and integration tests. -->
+    <Compile Include="..\Shared\SyntheticLgd.cs" Link="Shared\SyntheticLgd.cs" />
+  </ItemGroup>
 </Project>
