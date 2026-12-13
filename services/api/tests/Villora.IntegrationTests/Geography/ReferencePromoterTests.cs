@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Testcontainers.PostgreSql;
 using Villora.Api.Persistence;
+using Villora.IntegrationTests.Support;
 using Villora.Modules.Geography.Domain;
 using Villora.Modules.Geography.Import;
 using Villora.Tests.Fixtures;
@@ -9,31 +9,16 @@ using Villora.Tests.Fixtures;
 namespace Villora.IntegrationTests.Geography;
 
 /// <summary>
-/// Migration + promotion against real PostgreSQL (never SQLite). One container for the class, a fresh database
-/// per test. Locally the tests skip without a container runtime; in CI (CI=true) a missing runtime fails.
+/// Migration + promotion against real PostgreSQL (never SQLite). One server for the class, a fresh database
+/// per test. See <see cref="TestPostgres"/> for how the server is chosen and when tests skip.
 /// </summary>
 public sealed class ReferencePromoterTests : IAsyncLifetime
 {
-    private PostgreSqlContainer? _postgres;
+    private TestPostgres? _postgres;
     private readonly List<SyntheticLgd> _fixtures = [];
 
-    public async ValueTask InitializeAsync()
-    {
-        PostgreSqlContainer? container = null;
-        try
-        {
-            container = new PostgreSqlBuilder("postgres:19-alpine").Build();
-            await container.StartAsync(TestContext.Current.CancellationToken);
-            _postgres = container;
-        }
-        catch (Exception) when (Environment.GetEnvironmentVariable("CI") != "true")
-        {
-            if (container is not null)
-            {
-                await container.DisposeAsync();
-            }
-        }
-    }
+    public async ValueTask InitializeAsync() =>
+        _postgres = await TestPostgres.StartAsync(TestContext.Current.CancellationToken);
 
     public async ValueTask DisposeAsync()
     {
@@ -63,18 +48,10 @@ public sealed class ReferencePromoterTests : IAsyncLifetime
     {
         if (_postgres is null)
         {
-            Assert.Skip("No container runtime available. Start Docker (or a compatible runtime) to run this test.");
+            Assert.Skip(TestPostgres.SkipReason);
         }
 
-        var name = "geo_" + Guid.NewGuid().ToString("N");
-        await using (var admin = new NpgsqlConnection(_postgres.GetConnectionString()))
-        {
-            await admin.OpenAsync(Ct);
-            await using var cmd = new NpgsqlCommand($"CREATE DATABASE {name}", admin);
-            await cmd.ExecuteNonQueryAsync(Ct);
-        }
-
-        var cs = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString()) { Database = name }.ConnectionString;
+        var cs = await _postgres.CreateDatabaseAsync(Ct);
         VilloraDbContext Create() => new(new DbContextOptionsBuilder<VilloraDbContext>()
             .UseNpgsql(cs, o => o.MigrationsAssembly(typeof(VilloraDbContext).Assembly.GetName().Name)).Options);
         await using (var db = Create())

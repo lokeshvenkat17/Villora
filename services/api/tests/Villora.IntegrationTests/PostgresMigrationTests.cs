@@ -4,38 +4,21 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Testcontainers.PostgreSql;
 using Villora.Api.Persistence;
+using Villora.IntegrationTests.Support;
 
 namespace Villora.IntegrationTests;
 
 /// <summary>
-/// Real PostgreSQL (never SQLite). Needs a container runtime. Locally the tests skip when none is
-/// available; in CI (CI=true) a missing runtime is a failure so the check cannot be silently skipped.
+/// Real PostgreSQL (never SQLite) in a fresh database. See <see cref="TestPostgres"/> for how the server is chosen
+/// and when the test skips.
 /// </summary>
-public class PostgresMigrationTests : IAsyncLifetime
+public sealed class PostgresMigrationTests : IAsyncLifetime
 {
-    private PostgreSqlContainer? _postgres;
+    private TestPostgres? _postgres;
 
-    public async ValueTask InitializeAsync()
-    {
-        PostgreSqlContainer? container = null;
-        try
-        {
-            container = new PostgreSqlBuilder("postgres:19-alpine").Build();
-            await container.StartAsync(TestContext.Current.CancellationToken);
-            _postgres = container;
-        }
-        catch (Exception) when (Environment.GetEnvironmentVariable("CI") != "true")
-        {
-            if (container is not null)
-            {
-                await container.DisposeAsync();
-            }
-
-            _postgres = null;
-        }
-    }
+    public async ValueTask InitializeAsync() =>
+        _postgres = await TestPostgres.StartAsync(TestContext.Current.CancellationToken);
 
     public async ValueTask DisposeAsync()
     {
@@ -51,10 +34,10 @@ public class PostgresMigrationTests : IAsyncLifetime
     {
         if (_postgres is null)
         {
-            Assert.Skip("No container runtime available. Start Docker (or a compatible runtime) to run this test.");
+            Assert.Skip(TestPostgres.SkipReason);
         }
 
-        var connectionString = _postgres.GetConnectionString();
+        var connectionString = await _postgres.CreateDatabaseAsync(TestContext.Current.CancellationToken);
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Villora"] = connectionString })));

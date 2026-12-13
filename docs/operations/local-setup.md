@@ -138,8 +138,14 @@ export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock
 export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ```
 
-Without a container runtime the PostgreSQL integration test is skipped locally. In CI (`CI=true`) it
-fails instead of skipping.
+Without a container runtime you can point the PostgreSQL tests at the native server instead. Each test
+creates its own `villora_test_<id>` database and drops it afterwards (the role needs `CREATEDB`):
+
+```sh
+VILLORA_TEST_POSTGRES="Host=localhost;Port=5432;Database=postgres;Username=$USER" dotnet test services/api/Villora.slnx
+```
+
+With neither, the PostgreSQL tests are skipped locally. In CI (`CI=true`) they fail instead of skipping.
 
 ## 5. TypeScript (verified)
 
@@ -176,9 +182,10 @@ No device or App Store distribution is possible at ₹0 (ADR 0007).
 
 ## Known limitations
 
-- `migrate` and the geography import have run against native PostgreSQL 19. Not run on the development
-  machine: the PostgreSQL integration tests (no container runtime; CI runs them), the Android build, install
-  and launch (no JDK or Android SDK), and the iOS simulator. **No APK has been built.**
+- `migrate`, the geography import and the PostgreSQL integration tests (via `VILLORA_TEST_POSTGRES`) have run
+  against native PostgreSQL 19. Not run on the development machine: the Testcontainers path (no container
+  runtime; CI runs it), the Android build, install and launch (no JDK or Android SDK), and the iOS simulator.
+  **No APK has been built.**
 - `nodeLinker: hoisted` works for the web build and tests; it is untested for a native Android build.
 - ESLint is pinned to 9.x (pnpm reports it as deprecated in favour of 10.x). `eslint-config-expo` and
   `eslint-config-next` define the supported range; revisit when both support 10.
