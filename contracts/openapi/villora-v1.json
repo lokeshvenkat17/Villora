@@ -56,10 +56,619 @@
           }
         }
       }
+    },
+    "/api/v1/geography/states": {
+      "get": {
+        "tags": [
+          "Geography"
+        ],
+        "summary": "States and union territories in the imported reference",
+        "operationId": "ListStates",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfStateSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geography/states/{stateId}/districts": {
+      "get": {
+        "tags": [
+          "Geography"
+        ],
+        "summary": "Districts of one state",
+        "operationId": "ListDistricts",
+        "parameters": [
+          {
+            "name": "stateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfDistrictSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geography/districts/{districtId}/subdistricts": {
+      "get": {
+        "tags": [
+          "Geography"
+        ],
+        "summary": "Sub-districts (mandals in Andhra Pradesh) of one district",
+        "operationId": "ListSubdistricts",
+        "parameters": [
+          {
+            "name": "districtId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfSubdistrictSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geography/subdistricts/{subdistrictId}/villages": {
+      "get": {
+        "tags": [
+          "Geography"
+        ],
+        "summary": "Revenue villages of one sub-district",
+        "operationId": "ListVillages",
+        "parameters": [
+          {
+            "name": "subdistrictId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfVillageSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/villages/search": {
+      "get": {
+        "tags": [
+          "Geography"
+        ],
+        "summary": "Find revenue villages by English or local name, or by exact LGD code",
+        "description": "q is trimmed and Unicode-normalized, then must be 2–80 characters. Optional parent filters must agree with each other. Results include district and sub-district names to tell repeated names apart.",
+        "operationId": "SearchVillages",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stateId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "districtId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subdistrictId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfVillageSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/villages/{villageId}": {
+      "get": {
+        "tags": [
+          "Geography"
+        ],
+        "summary": "One revenue village with its hierarchy, gram panchayat coverage and reference source",
+        "operationId": "GetVillage",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillageDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/villages/{villageId}/gram-panchayats": {
+      "get": {
+        "tags": [
+          "Geography"
+        ],
+        "summary": "Gram panchayats with current LGD coverage of the village: zero, one or several",
+        "operationId": "ListVillageGramPanchayats",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfGramPanchayatCoverage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "DistrictSummary": {
+        "required": [
+          "id",
+          "stateId",
+          "officialCode",
+          "officialName",
+          "displayName",
+          "nameLanguage",
+          "usedLanguageFallback"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "officialCode": {
+            "type": "string"
+          },
+          "officialName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "nameLanguage": {
+            "type": "string"
+          },
+          "usedLanguageFallback": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GramPanchayatCoverage": {
+        "required": [
+          "localBodyId",
+          "officialCode",
+          "bodyType",
+          "officialName",
+          "displayName",
+          "nameLanguage",
+          "usedLanguageFallback",
+          "extent"
+        ],
+        "type": "object",
+        "properties": {
+          "localBodyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "officialCode": {
+            "type": "string"
+          },
+          "bodyType": {
+            "type": "string"
+          },
+          "officialName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "nameLanguage": {
+            "type": "string"
+          },
+          "usedLanguageFallback": {
+            "type": "boolean"
+          },
+          "extent": {
+            "type": "string"
+          }
+        }
+      },
       "HealthStatusResponse": {
         "required": [
           "status"
@@ -68,6 +677,146 @@
         "properties": {
           "status": {
             "type": "string"
+          }
+        }
+      },
+      "PagedResultOfDistrictSummary": {
+        "required": [
+          "items",
+          "page"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DistrictSummary"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        }
+      },
+      "PagedResultOfGramPanchayatCoverage": {
+        "required": [
+          "items",
+          "page"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GramPanchayatCoverage"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        }
+      },
+      "PagedResultOfStateSummary": {
+        "required": [
+          "items",
+          "page"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StateSummary"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        }
+      },
+      "PagedResultOfSubdistrictSummary": {
+        "required": [
+          "items",
+          "page"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubdistrictSummary"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        }
+      },
+      "PagedResultOfVillageSummary": {
+        "required": [
+          "items",
+          "page"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VillageSummary"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        }
+      },
+      "PageInfo": {
+        "required": [
+          "hasMore",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PlaceRef": {
+        "required": [
+          "id",
+          "officialCode",
+          "officialName",
+          "displayName",
+          "nameLanguage",
+          "usedLanguageFallback"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "officialCode": {
+            "type": "string"
+          },
+          "officialName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "nameLanguage": {
+            "type": "string"
+          },
+          "usedLanguageFallback": {
+            "type": "boolean"
           }
         }
       },
@@ -116,12 +865,268 @@
             "description": "Correlation ID for this request; quote it in support requests."
           }
         }
+      },
+      "ReferenceSource": {
+        "required": [
+          "publisher",
+          "scope",
+          "revisionId",
+          "revisionSequence",
+          "importedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "publisher": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisionSequence": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "importedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "StateSummary": {
+        "required": [
+          "id",
+          "officialCode",
+          "kind",
+          "officialName",
+          "displayName",
+          "nameLanguage",
+          "usedLanguageFallback",
+          "reference"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "officialCode": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "officialName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "nameLanguage": {
+            "type": "string"
+          },
+          "usedLanguageFallback": {
+            "type": "boolean"
+          },
+          "reference": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReferenceSource"
+              }
+            ]
+          }
+        }
+      },
+      "SubdistrictSummary": {
+        "required": [
+          "id",
+          "districtId",
+          "officialCode",
+          "unitType",
+          "localTerm",
+          "officialName",
+          "displayName",
+          "nameLanguage",
+          "usedLanguageFallback"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "districtId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "officialCode": {
+            "type": "string"
+          },
+          "unitType": {
+            "type": "string"
+          },
+          "localTerm": {
+            "type": "string"
+          },
+          "officialName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "nameLanguage": {
+            "type": "string"
+          },
+          "usedLanguageFallback": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VillageDetail": {
+        "required": [
+          "id",
+          "officialCode",
+          "officialName",
+          "displayName",
+          "nameLanguage",
+          "usedLanguageFallback",
+          "lgdStatus",
+          "previewActive",
+          "state",
+          "district",
+          "subdistrict",
+          "subdistrictLocalTerm",
+          "governanceCoverage",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "officialCode": {
+            "type": "string"
+          },
+          "officialName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "nameLanguage": {
+            "type": "string"
+          },
+          "usedLanguageFallback": {
+            "type": "boolean"
+          },
+          "lgdStatus": {
+            "type": "string"
+          },
+          "previewActive": {
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PlaceRef"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PlaceRef"
+          },
+          "subdistrict": {
+            "$ref": "#/components/schemas/PlaceRef"
+          },
+          "subdistrictLocalTerm": {
+            "type": "string"
+          },
+          "governanceCoverage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GramPanchayatCoverage"
+            }
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReferenceSource"
+              }
+            ]
+          }
+        }
+      },
+      "VillageSummary": {
+        "required": [
+          "id",
+          "subdistrictId",
+          "officialCode",
+          "officialName",
+          "displayName",
+          "nameLanguage",
+          "usedLanguageFallback",
+          "lgdStatus",
+          "previewActive",
+          "district",
+          "subdistrict"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subdistrictId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "officialCode": {
+            "type": "string"
+          },
+          "officialName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "nameLanguage": {
+            "type": "string"
+          },
+          "usedLanguageFallback": {
+            "type": "boolean"
+          },
+          "lgdStatus": {
+            "type": "string"
+          },
+          "previewActive": {
+            "type": "boolean"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PlaceRef"
+          },
+          "subdistrict": {
+            "$ref": "#/components/schemas/PlaceRef"
+          }
+        }
       }
     }
   },
   "tags": [
     {
       "name": "Health"
+    },
+    {
+      "name": "Geography"
     }
   ]
 }

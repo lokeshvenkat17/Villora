@@ -1,3 +1,4 @@
+using Villora.Api.Geography;
 using Villora.Api.Health;
 using Villora.Api.Hosting;
 using Villora.Api.Logging;
@@ -27,6 +28,9 @@ builder.WebHost.ConfigureKestrel(kestrel =>
 builder.Services.AddVilloraProblemDetails(builder.Configuration);
 builder.Services.AddVilloraCors();
 builder.Services.AddVilloraPersistence(builder.Configuration);
+builder.Services.AddVilloraRateLimiting();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<PageCursors>();
 builder.Services.AddOpenApi("v1", options =>
     options.AddDocumentTransformer((document, _, _) =>
     {
@@ -40,6 +44,7 @@ var app = builder.Build();
 
 app.UseVilloraHttpPipeline();
 app.UseVilloraCors();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -48,6 +53,7 @@ if (app.Environment.IsDevelopment())
 
 var v1 = app.MapGroup("/api/v1");
 v1.MapHealthEndpoints();
+v1.MapGeographyEndpoints();
 
 await app.RunAsync();
 return 0;
