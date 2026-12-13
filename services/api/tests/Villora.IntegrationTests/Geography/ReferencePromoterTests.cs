@@ -22,7 +22,7 @@ public sealed class ReferencePromoterTests : IAsyncLifetime
         PostgreSqlContainer? container = null;
         try
         {
-            container = new PostgreSqlBuilder("postgres:17-alpine").Build();
+            container = new PostgreSqlBuilder("postgres:19-alpine").Build();
             await container.StartAsync(TestContext.Current.CancellationToken);
             _postgres = container;
         }

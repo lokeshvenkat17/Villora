@@ -8,20 +8,20 @@ The same plain PostgreSQL schema runs everywhere; only the connection string cha
 
 | Stage | Database | Status |
 |---|---|---|
-| Local development | PostgreSQL 17 on your Mac: Docker Compose ([`infra/compose/compose.yaml`](../../../infra/compose/compose.yaml)) or a Homebrew install | Working (Homebrew; see the version note) |
-| Automated tests | Throwaway PostgreSQL 17 containers (Testcontainers) in GitHub Actions | Working |
-| Closed ₹0 preview | Neon Free PostgreSQL, per [ADR 0007](../../phase-0/adr/0007-zero-cost-preview-deployment.md) | Not set up |
-| Later | Any managed PostgreSQL 17 (AWS RDS/Aurora, Azure Flexible Server, Google Cloud SQL, DigitalOcean, Neon paid) | A future, funded decision |
+| Local development | PostgreSQL 19 on your Mac: Homebrew `postgresql@19` or Docker Compose ([`infra/compose/compose.yaml`](../../../infra/compose/compose.yaml)) | Working (Homebrew) |
+| Automated tests | Throwaway PostgreSQL 19 containers (Testcontainers) in GitHub Actions | Working |
+| Closed ₹0 preview | Neon Free PostgreSQL 19 project, per [ADR 0007](../../phase-0/adr/0007-zero-cost-preview-deployment.md) | Not set up |
+| Later | Any managed PostgreSQL 19 (AWS RDS/Aurora, Azure Flexible Server, Google Cloud SQL, DigitalOcean, Neon paid) | A future, funded decision |
 
 **Portability.** The schema uses only standard PostgreSQL types (`uuid`, `text`/`varchar`, `integer`, `boolean`, `timestamptz`), plain B-tree and partial indexes, and no extensions or vendor features.
 
 - **Moving databases.** Run `pg_dump` from one server and `pg_restore` into another, or apply migrations to the new server and re-import the same files. Because the source files are kept and imports are deterministic, re-importing rebuilds identical data.
-- **Keep the PostgreSQL major version aligned** (17) when moving.
+- **Keep the PostgreSQL major version aligned** (19) when moving. A Neon project is fixed to the major version chosen at creation, so create it on 19.
 - **Never hard-code a host:** the API reads `ConnectionStrings:Villora` from configuration.
 
 **Size.** Measured on 2026-12-12 after the first promotion: the `geo` tables use **26 MB including indexes** (27,582,464 bytes) and the whole database is **34 MB**. That is about 3% of the 1 GB Neon Free storage limit.
 
-**Version note.** The first local run used Homebrew **PostgreSQL 19.0**, while Compose, Testcontainers and this guide target **17**. The schema uses nothing version-specific, but the local version should be aligned with whatever the preview host runs before relying on `pg_dump`/`pg_restore` between them (a dump from a newer server may not restore into an older one). This is an open decision.
+**Version.** PostgreSQL **19** everywhere (owner decision, 2026-12-12; community support to about November 2031). A dump from a newer server may not restore into an older one, so never move data to a lower major version.
 
 ## One-time local database setup (owner action)
 
@@ -35,12 +35,12 @@ cp infra/compose/.env.example infra/compose/.env     # then set a local-only POS
 docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env up -d
 
 # B) Native PostgreSQL, without containers
-brew install postgresql@17
-brew services start postgresql@17
+brew install postgresql@19
+brew services start postgresql@19
 createdb villora
 ```
 
-`brew services start` makes the server start at every login. To start it only when needed, use `pg_ctl -D "$(brew --prefix)/var/postgresql@17" start` (and `stop`).
+`brew services start` makes the server start at every login. To start it only when needed, use `pg_ctl -D "$(brew --prefix)/var/postgresql@19" start` (and `stop`).
 
 Store the connection string in user-secrets, never in a committed file:
 

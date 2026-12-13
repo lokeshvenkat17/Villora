@@ -100,7 +100,14 @@ curl -i http://localhost:5080/api/v1/health/live
 curl -i http://localhost:5080/api/v1/health/ready
 ```
 
-## 4. Local PostgreSQL (unverified: needs a container runtime)
+## 4. Local PostgreSQL 19
+
+Use PostgreSQL **19** everywhere (local, Testcontainers in CI, Neon). Two free options:
+
+- **Native (verified):** `brew install postgresql@19`, start it with
+  `pg_ctl -D /opt/homebrew/var/postgresql@19 start` (or `brew services start postgresql@19` to start at login),
+  then `createdb villora`. See [importing](ap-geography/importing.md) for the connection string.
+- **Container (unverified: needs a container runtime):**
 
 ```sh
 colima start                                   # skip if using Docker Desktop
@@ -122,8 +129,7 @@ Apply migrations (the only way they run; the API never migrates on startup):
 DOTNET_ENVIRONMENT=Development dotnet run --project services/api/src/Villora.Api -- migrate
 ```
 
-There are no migrations yet, so this only creates `__EFMigrationsHistory`. When the first entity exists:
-`dotnet ef migrations add <Name> --project services/api/src/Villora.Api`.
+Add a migration with `dotnet ef migrations add <Name> --project services/api/src/Villora.Api`.
 
 Testcontainers with Colima needs the socket exported before `dotnet test`:
 
@@ -170,9 +176,9 @@ No device or App Store distribution is possible at ₹0 (ADR 0007).
 
 ## Known limitations
 
-- Not run on the development machine, because the tools were not installed: the PostgreSQL integration test
-  and `migrate` against a real database (no container runtime), the Android build, install and launch (no JDK
-  or Android SDK), the iOS simulator, and the CI workflows (never pushed). **No APK has been built.**
+- `migrate` and the geography import have run against native PostgreSQL 19. Not run on the development
+  machine: the PostgreSQL integration tests (no container runtime; CI runs them), the Android build, install
+  and launch (no JDK or Android SDK), and the iOS simulator. **No APK has been built.**
 - `nodeLinker: hoisted` works for the web build and tests; it is untested for a native Android build.
 - ESLint is pinned to 9.x (pnpm reports it as deprecated in favour of 10.x). `eslint-config-expo` and
   `eslint-config-next` define the supported range; revisit when both support 10.

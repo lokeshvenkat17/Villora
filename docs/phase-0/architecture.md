@@ -10,7 +10,7 @@
 | Admin | Next.js with TypeScript | Mature authenticated operations UI and accessible web components |
 | API | ASP.NET Core Web API on .NET 10 LTS | Requested stack, strong validation/security/observability support; .NET 10 is active LTS through 14 Nov 2028 according to [Microsoft's support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) |
 | Backend shape | Modular monolith, REST `/api/v1` | Lowest operational burden while preserving domain boundaries |
-| Persistence | PostgreSQL/Npgsql/EF Core, one database, module-owned schemas | Transactions and relational integrity without premature distributed data |
+| Persistence | PostgreSQL 19/Npgsql/EF Core, one database, module-owned schemas | Transactions and relational integrity without premature distributed data. PostgreSQL 19 was released on 19 Nov 2026 and is supported for five years, to about Nov 2031, under the [community versioning policy](https://www.postgresql.org/support/versioning/); [Neon supports it](https://neon.com/docs/postgresql/postgres-compatibility). Use the same major version locally, in CI and on every hosted database (owner decision, 2026-12-12) |
 | Async work | PostgreSQL outbox plus .NET hosted worker | Reliable push/reminders without Kafka or a separate queue at pilot scale |
 | Media | Private S3-compatible quarantine and processed buckets/prefixes; signed direct upload | Keeps large transfer off API and prevents unvalidated objects becoming public |
 | Identity | Managed OTP verification behind a narrow provider boundary; app-owned user/authorization records | OTP delivery is outsourced; business roles remain under Villora's control |

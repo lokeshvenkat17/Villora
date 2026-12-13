@@ -4,7 +4,8 @@ name: villora-dev
 
 services:
   postgres:
-    image: postgres:17
+    # Keep the major version aligned with Testcontainers, Homebrew postgresql@19 and the Neon project.
+    image: postgres:19
     restart: unless-stopped
     environment:
       POSTGRES_DB: villora
@@ -14,7 +15,9 @@ services:
       # Loopback only: the dev database must not be reachable from the network.
       - '127.0.0.1:5432:5432'
     volumes:
-      - villora-postgres-data:/var/lib/postgresql/data
+      # From image 18 on, data lives in a versioned directory under /var/lib/postgresql; mounting the old
+      # .../data path makes the container refuse to start. A new volume name keeps any 17 data untouched.
+      - villora-postgres19-data:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U villora -d villora']
       interval: 5s
@@ -22,4 +25,4 @@ services:
       retries: 10
 
 volumes:
-  villora-postgres-data:
+  villora-postgres19-data:
