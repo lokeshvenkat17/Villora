@@ -29,3 +29,7 @@ dotnet_diagnostic.IDE0005.severity = none
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1848.severity = none
 dotnet_diagnostic.CA2007.severity = none
+
+# EF Core migrations are tool-generated and never hand-edited; analyzers and style rules do not apply.
+[services/api/src/Villora.Api/Persistence/Migrations/**.cs]
+generated_code = true
