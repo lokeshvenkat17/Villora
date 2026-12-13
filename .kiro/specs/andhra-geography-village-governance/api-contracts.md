@@ -1,6 +1,6 @@
 # Andhra geography and village governance: proposed API contracts
 
-Status: proposed for review, not a deployed API or implementation approval. The current workspace [OpenAPI](../../../contracts/openapi/villora-v1.json) describes only the two health reads. This slice extends the [Phase 0 outline](../../../docs/phase-0/api-contract.md); its event review commands and opaque session model are proposals, not changes to accepted decisions. See [session decision and acceptance gate](adr-session-model.md), [geography provenance and activation](geography-import.md), and [preview decisions](../../../docs/phase-0/decisions-required.md). No public registration, real SMS, verified badge, Critical alert, scheduled reminder or paid fallback.
+Status: proposed for review, not a deployed API or implementation approval. The current workspace [OpenAPI](../../../contracts/openapi/villora-v1.json) describes the two health reads and the seven geography reads implemented in task 1c. This slice extends the [Phase 0 outline](../../../docs/phase-0/api-contract.md); its event review commands and opaque session model are proposals, not changes to accepted decisions. See [session decision and acceptance gate](adr-session-model.md), [geography provenance and activation](geography-import.md), and [preview decisions](../../../docs/phase-0/decisions-required.md). No public registration, real SMS, verified badge, Critical alert, scheduled reminder or paid fallback.
 
 ## Reading the contract
 
@@ -34,6 +34,17 @@ Errors are `application/problem+json`. Example stale review: `{"type":"urn:villo
 7. `DELETE /auth/sessions/current` → `204` revokes current family; `DELETE /auth/sessions` → `204` revokes all after recent authentication. Clear cookies with original paths and native secrets even on terminal invalidation. Suspension, allowlist removal, deletion and compromise invalidate sessions without waiting for a worker. No challenge, exchange or refresh secrets in telemetry, analytics, query caches or idempotency records.
 
 ## Geography, governance and the account's village context
+
+**Implemented in task 1c (2026-12-13).** The seven reads below exist; the generated [OpenAPI](../../../contracts/openapi/villora-v1.json) is the source of truth for field names. They differ from the proposal in these ways:
+
+- **Nothing is selectable yet.** Browse and search return every current reference village. `previewActive` is `false` for all of them until village activation (an Administration slice) exists. The proposed "default discovery shows selectable villages only" filter arrives with activation.
+- **Names.** Every item has `officialName` (LGD English), `displayName`, `nameLanguage` and `usedLanguageFallback`. In Telugu the LGD local name is shown only when all its letters are Telugu script; otherwise the English name is shown and marked as a fallback. There are no aliases yet.
+- **Sub-districts** carry `unitType: "subdistrict"` and `localTerm` (`"mandal"` for AP) as a localization key, instead of a display label.
+- **Coverage.** `extent` is always `"unknown"`, because the LGD mapping does not say whether coverage is whole or partial.
+- **Provenance.** States carry `reference` and village detail carries `source`: publisher, scope, revision ID, revision sequence and import time. Attribution text waits for rights clearance.
+- **Search** is a case-insensitive "contains" match on English and local names, plus an exact match on the LGD code for digits-only queries. It ignores zero-width (non-)joiners and needs 2–80 characters after NFC normalization and whitespace collapsing. Errors are `400 invalid_query` with `errors.{field}`. Unknown or contradictory parent filters are `not_found_or_incompatible`.
+- **Paging.** Results are ordered by official name, then ID. `limit` is 1–50 (default 20). Cursors are HMAC-signed, expire after 30 minutes, and are bound to the endpoint, filters, language and current reference heads, so they fail with `400 invalid_cursor` after a new promotion. The signing key is per process, so a restart also invalidates cursors.
+- **Caching and limits.** Successful responses are `Cache-Control: public, max-age=300` with `Vary: Accept-Language` and `Content-Language`; problems stay `no-store`. There is no ETag/`304` yet. Each client gets 120 browse and 30 search requests per minute (`429 rate_limited` with `Retry-After`). Behind a proxy, all clients share one bucket until forwarded headers are configured for the host.
 
 | Read | Successful response (`200`) |
 |---|---|

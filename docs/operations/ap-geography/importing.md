@@ -116,5 +116,5 @@ Run against local PostgreSQL 19.0 with the files listed above.
 ## Not done yet
 
 - Real-PostgreSQL scenarios beyond the first import (malformed batch, reorganisation, rollback) are covered by the synthetic integration tests in CI, not yet rehearsed on real data.
-- Geography read APIs (task 1c).
+- Publishing the reference. The geography read API (task 1c) serves whatever this database holds. Deploying it with the full AP reference amounts to redistributing LGD data, which needs the rights clearance in the [source register](source-register.md#rights-and-attribution) and the open preview-scope decision.
 - Village activation: a separate Administration decision.
