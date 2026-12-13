@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Villora.Api.Persistence;
 
@@ -28,6 +29,8 @@ public static class PersistenceSetup
                 connectionString,
                 npgsql => npgsql.MigrationsAssembly(typeof(VilloraDbContext).Assembly.GetName().Name));
             options.EnableSensitiveDataLogging(false);
+            // Modules without tables yet are expected; each slice adds its own configurations.
+            options.ConfigureWarnings(w => w.Ignore(CoreEventId.NoEntityTypeConfigurationsWarning));
         });
         return services;
     }

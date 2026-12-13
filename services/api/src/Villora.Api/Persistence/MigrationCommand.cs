@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Villora.Api.Logging;
 
 namespace Villora.Api.Persistence;
@@ -30,6 +32,9 @@ public static class MigrationCommand
         {
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<VilloraDbContext>();
+            // On an empty database EF would otherwise log a failed query for the missing history table, which reads
+            // like a real error to an operator. Creating it first is idempotent (CREATE TABLE IF NOT EXISTS).
+            await db.GetService<IHistoryRepository>().CreateIfNotExistsAsync();
             var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
             ApiLog.MigrationsPending(logger, pending.Count);
             await db.Database.MigrateAsync();

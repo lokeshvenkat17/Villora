@@ -9,6 +9,11 @@ if (args.Length > 0 && args[0] == MigrationCommand.Name)
     return await MigrationCommand.RunAsync(args[1..]);
 }
 
+if (args.Length > 0 && args[0] == GeographyImportCommand.Name)
+{
+    return await GeographyImportCommand.RunAsync(args[1..]);
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.AddVilloraLogging();

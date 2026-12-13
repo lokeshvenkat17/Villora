@@ -2,4 +2,13 @@
   <ItemGroup>
     <ProjectReference Include="..\Villora.SharedKernel\Villora.SharedKernel.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Provider-neutral EF Core for entity mappings in Infrastructure/ and the importer. The PostgreSQL
+         provider stays in Villora.Api (enforced by ModuleBoundaryTests). -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Villora.UnitTests" />
+    <InternalsVisibleTo Include="Villora.IntegrationTests" />
+  </ItemGroup>
 </Project>
