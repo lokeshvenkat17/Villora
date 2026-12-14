@@ -1,5 +1,7 @@
 # Andhra Pradesh geography source register — task 1a
 
+**Current status (13 December 2026):** the six-export bundle is imported locally, and the owner has decided to publish two mandals. See [publication decision](#publication-decision-13-december-2026). The task 1a text below is kept as the original record.
+
 **Decision: hold import.** Acquisition evidence below is dated 30 November 2026 UTC. Resource-page metadata and policies were checked on resumption, 10 December 2026 UTC. No current, row-level AP LGD release was obtained. These are observations on different dates, not a joined December snapshot. See the [validation report](sample-import-report.json) and [import handoff](import-handoff.md).
 
 ## Publisher and coverage
@@ -68,6 +70,18 @@ Paths below are relative to ignored `.local/lgd/`. SHA-256 verifies local eviden
 The LGD [copyright policy](https://lgdirectory.gov.in/copyRightPolicy.do) permits accurate, non-misleading reproduction of site material with prominent source acknowledgement; third-party works require separate authorization. [Terms](https://lgdirectory.gov.in/termsconditions.do) disclaim legal authority and direct users to confirm ambiguous information. Check each export for a specific notice. These statements do not expressly settle all rights for transformed seed distributions. The OGD [GODL–India](https://www.data.gov.in/Godl) grants broad reuse for covered material, with attribution, exclusions and no implied endorsement; [portal terms](https://www.data.gov.in/terms-of-use) also apply. Blank resource-specific licence fields are not positive confirmation of GODL coverage. The Census record identifies a separate rights holder. Do not extend OGD terms to Census, gazettes or district sites; [Krishna](https://krishna.ap.gov.in/website-policies/) and [East Godavari](https://eastgodavari.ap.gov.in/website-policies/) specify permission conditions for reproduction. No redistribution clearance recorded for any file.
 
 Attribution template once cleared: **Source: [publisher], [exact resource/report and link], [publisher revision/as-of date], retrieved [UTC], [applicable licence + link]. Filtered to Andhra Pradesh and normalized by Villora; editorial names labelled separately. No government endorsement.**
+
+### Publication decision, 13 December 2026
+
+**Owner decision:** publish only the **Narayanavanam (LGD 5400, Tirupati district)** and **Nagari (LGD 5406, Chittoor district)** mandals in the closed preview. Publication covers their 46 revenue villages, the gram panchayats mapped to them, and the district and state names on the path to them. It relies on the LGD copyright policy re-read on this date: material may be reproduced free of charge without specific permission, provided it is reproduced accurately, is not used in a derogatory or misleading context, and the source is prominently acknowledged when published.
+
+- **Where it appears:** through the public geography reads of the preview API (Render), in the Villora app screens that call them, and in the Neon database behind them (Singapore region). The raw LGD files, the manifest and row-level findings stay out of Git; the public repository holds only code, synthetic fixtures and aggregate counts.
+- **How it is enforced:** `Geography:Publication:SubdistrictCodes` in `appsettings.json` lists 5400 and 5406. Everything else stored is hidden by the API, including by direct ID. Local development publishes the whole local reference.
+- **Attribution shown with every reference source:** "Source: Local Government Directory (LGD), Ministry of Panchayati Raj, Government of India (https://lgdirectory.gov.in). Selected areas, reformatted by Villora. Not endorsed by the Government of India." Clients must display it wherever this data appears.
+- **Accuracy:** names and codes are shown as published; Telugu falls back to the English name rather than inventing one. Nagari has 9 villages (codes 930507–930515) with no gram panchayat mapping in LGD; the app must show this as "not mapped", never as "no panchayat".
+- **Not covered:** publishing the whole state, or redistributing the raw files or a derived dataset (for example a downloadable seed). Those still need a written confirmation from LGD/the Ministry of Panchayati Raj. Census codes are stored but are a separate rights holder's identifiers; do not present them as LGD material.
+
+This is the owner's reading of a public policy, not legal advice. The pre-launch legal review in the security guardrails still applies.
 
 ## Acquisition 2: manual LGD export, 10 December 2026
 

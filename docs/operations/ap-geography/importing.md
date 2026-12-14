@@ -116,5 +116,5 @@ Run against local PostgreSQL 19.0 with the files listed above.
 ## Not done yet
 
 - Real-PostgreSQL scenarios beyond the first import (malformed batch, reorganisation, rollback) are covered by the synthetic integration tests in CI, not yet rehearsed on real data.
-- Publishing the reference. The geography read API (task 1c) serves whatever this database holds. Deploying it with the full AP reference amounts to redistributing LGD data, which needs the rights clearance in the [source register](source-register.md#rights-and-attribution) and the open preview-scope decision.
+- Publishing beyond the two approved mandals. The database may hold the whole state; the API publishes only `Geography:Publication:SubdistrictCodes` (5400 Narayanavanam, 5406 Nagari). Adding a mandal is an owner decision recorded in the [source register](source-register.md#publication-decision-13-december-2026), then a one-line configuration change.
 - Village activation: a separate Administration decision.
