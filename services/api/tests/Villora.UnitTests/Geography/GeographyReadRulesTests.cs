@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Villora.Api.Geography;
 using Villora.Api.Hosting;
 using Villora.Modules.Geography.Reading;
 
@@ -157,5 +159,59 @@ public class PageCursorsTests
         var token = new PageCursors(clock).Create("a", Position);
 
         Assert.Null(new PageCursors(clock).TryRead(token, "a"));
+    }
+}
+
+public class GeographyPublicationTests
+{
+    private static IConfiguration Config(params (string Key, string Value)[] values) =>
+        new ConfigurationBuilder()
+            .AddInMemoryCollection(values.Select(v => new KeyValuePair<string, string?>(v.Key, v.Value)))
+            .Build();
+
+    [Fact]
+    public void Nothing_is_published_unless_configured()
+    {
+        var scope = GeographyPublication.Read(Config());
+
+        Assert.False(scope.IsEverything);
+        Assert.Empty(scope.SubdistrictCodes);
+    }
+
+    [Fact]
+    public void Configured_codes_are_published_once_each()
+    {
+        var scope = GeographyPublication.Read(Config(
+            ("Geography:Publication:SubdistrictCodes:0", "5400"),
+            ("Geography:Publication:SubdistrictCodes:1", "5406"),
+            ("Geography:Publication:SubdistrictCodes:2", "5400")));
+
+        Assert.Equal(["5400", "5406"], scope.SubdistrictCodes);
+    }
+
+    [Fact]
+    public void All_publishes_everything()
+    {
+        Assert.True(GeographyPublication.Read(Config(("Geography:Publication:All", "true"))).IsEverything);
+    }
+
+    [Theory]
+    [InlineData("Nagari")]
+    [InlineData("5406 ")]
+    [InlineData("12345678901234567")]
+    public void An_invalid_code_stops_startup(string code)
+    {
+        Assert.Throws<InvalidOperationException>(() =>
+            GeographyPublication.Read(Config(("Geography:Publication:SubdistrictCodes:0", code))));
+    }
+
+    [Fact]
+    public void The_committed_preview_scope_is_narayanavanam_and_nagari()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+        var scope = GeographyPublication.Read(new ConfigurationBuilder().AddJsonFile(path).Build());
+
+        Assert.False(scope.IsEverything);
+        Assert.Equal(["5400", "5406"], scope.SubdistrictCodes);
     }
 }

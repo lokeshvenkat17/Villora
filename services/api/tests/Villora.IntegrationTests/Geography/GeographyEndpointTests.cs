@@ -319,6 +319,54 @@ public sealed class GeographyEndpointTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Only_the_configured_mandals_and_their_path_are_published()
+    {
+        if (_postgres is null)
+        {
+            Assert.Skip(TestPostgres.SkipReason);
+        }
+
+        // Publish mandal 8001 only. Both array slots are set so appsettings.json's own codes cannot leak in.
+        await using var factory = Factory(await PromotedDatabaseAsync(_postgres), new Dictionary<string, string?>
+        {
+            ["Geography:Publication:All"] = "false",
+            ["Geography:Publication:SubdistrictCodes:0"] = "8001",
+            ["Geography:Publication:SubdistrictCodes:1"] = "8001",
+        });
+        using var client = factory.CreateClient();
+
+        var state = Assert.Single((await GetPageAsync(client, "/api/v1/geography/states")).Items);
+        var district = Assert.Single((await GetPageAsync(client, $"/api/v1/geography/states/{Id(state)}/districts")).Items);
+        Assert.Equal("9001", district.GetProperty("officialCode").GetString());
+        var mandals = await GetPageAsync(client, $"/api/v1/geography/districts/{Id(district)}/subdistricts");
+        Assert.Equal(["8001"], Codes(mandals.Items));
+
+        var found = await GetPageAsync(client, "/api/v1/villages/search?q=test");
+        Assert.Equal(new HashSet<string> { "700001", "700002" }, Codes(found.Items).ToHashSet());
+
+        // Everything else behaves as if it did not exist, even when its ID is known.
+        var hidden = (await GetPageAsync("/api/v1/villages/search?q=700004")).Items.Single();
+        var hiddenMandal = hidden.GetProperty("subdistrict").GetProperty("id").GetString();
+        var hiddenDistrict = hidden.GetProperty("district").GetProperty("id").GetString();
+        foreach (var path in new[]
+        {
+            $"/api/v1/villages/{Id(hidden)}",
+            $"/api/v1/villages/{Id(hidden)}/gram-panchayats",
+            $"/api/v1/geography/subdistricts/{hiddenMandal}/villages",
+            $"/api/v1/geography/districts/{hiddenDistrict}/subdistricts",
+        })
+        {
+            using var response = await client.GetAsync(path, Ct);
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        var problem = await GetProblemAsync(
+            client, $"/api/v1/villages/search?q=test&subdistrictId={hiddenMandal}", HttpStatusCode.BadRequest);
+        Assert.True(problem.GetProperty("errors").TryGetProperty("subdistrictId", out _));
+        Assert.Contains("lgdirectory.gov.in", state.GetProperty("reference").GetProperty("attribution").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Openapi_describes_every_geography_operation()
     {
         await using var factory = Factory(string.Empty);
@@ -346,10 +394,19 @@ public sealed class GeographyEndpointTests : IAsyncLifetime
 
     private sealed record PageBody(List<JsonElement> Items, bool HasMore, string? NextCursor);
 
-    private static WebApplicationFactory<Program> Factory(string connectionString) =>
+    private static WebApplicationFactory<Program> Factory(
+        string connectionString, IReadOnlyDictionary<string, string?>? settings = null) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration((_, config) =>
-                config.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Villora"] = connectionString })));
+            {
+                var values = new Dictionary<string, string?> { ["ConnectionStrings:Villora"] = connectionString };
+                foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
+                {
+                    values[key] = value;
+                }
+
+                config.AddInMemoryCollection(values);
+            }));
 
     private static async Task<string> PromotedDatabaseAsync(TestPostgres postgres)
     {
