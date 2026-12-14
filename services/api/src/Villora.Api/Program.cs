@@ -31,6 +31,7 @@ builder.Services.AddVilloraPersistence(builder.Configuration);
 builder.Services.AddVilloraRateLimiting();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<PageCursors>();
+builder.Services.AddGeographyPublication();
 builder.Services.AddOpenApi("v1", options =>
     options.AddDocumentTransformer((document, _, _) =>
     {
@@ -41,6 +42,9 @@ builder.Services.AddOpenApi("v1", options =>
     }));
 
 var app = builder.Build();
+
+// Fail at startup, not on the first request, if the publication scope is misconfigured.
+_ = app.Services.GetRequiredService<Villora.Modules.Geography.Reading.PublicationScope>();
 
 app.UseVilloraHttpPipeline();
 app.UseVilloraCors();

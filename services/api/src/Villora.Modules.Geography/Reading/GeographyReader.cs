@@ -12,11 +12,19 @@ public sealed record VillageSearchResult(Slice<VillageSummary>? Slice, string? I
 /// <summary>
 /// Read-only queries over the current geography reference. Entities omitted by a later import
 /// (<c>present_in_source = false</c>) and ended coverage edges are never returned. Lists are ordered by official
-/// English name, then ID, and paged with a keyset. A missing parent returns <c>null</c> so the caller can answer 404.
+/// English name, then ID, and paged with a keyset. Every query starts from what the <see cref="PublicationScope"/>
+/// publishes; anything outside it behaves as if it did not exist. A missing or unpublished parent returns <c>null</c>
+/// so the caller can answer 404.
 /// </summary>
 public static class GeographyReader
 {
     public const string Publisher = "Local Government Directory (LGD)";
+
+    // LGD's copyright policy allows free reproduction if it is accurate, not misleading, and the source is
+    // prominently acknowledged when published. https://lgdirectory.gov.in/copyRightPolicy.do
+    public const string Attribution =
+        "Source: Local Government Directory (LGD), Ministry of Panchayati Raj, Government of India " +
+        "(https://lgdirectory.gov.in). Selected areas, reformatted by Villora. Not endorsed by the Government of India.";
     public const string GramPanchayatBodyType = "gramPanchayat";
     public const string UnknownExtent = "unknown";
     public const string SubdistrictUnitType = "subdistrict";
@@ -41,10 +49,10 @@ public static class GeographyReader
     }
 
     public static async Task<Slice<StateSummary>> ListStatesAsync(
-        DbContext db, string language, Keyset? after, int limit, CancellationToken cancellationToken)
+        DbContext db, PublicationScope scope, string language, Keyset? after, int limit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
-        var rows = await Page(After(db.Set<GeoState>().AsNoTracking().Where(s => s.PresentInSource), after), limit)
+        var rows = await Page(After(PublishedStates(db, scope), after), limit)
             .ToListAsync(cancellationToken);
         var sources = await SourcesAsync(db, cancellationToken);
         return ToSlice(rows, limit, s =>
@@ -58,16 +66,15 @@ public static class GeographyReader
     }
 
     public static async Task<Slice<DistrictSummary>?> ListDistrictsAsync(
-        DbContext db, Guid stateId, string language, Keyset? after, int limit, CancellationToken cancellationToken)
+        DbContext db, PublicationScope scope, Guid stateId, string language, Keyset? after, int limit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
-        if (!await db.Set<GeoState>().AnyAsync(s => s.Id == stateId && s.PresentInSource, cancellationToken))
+        if (!await PublishedStates(db, scope).AnyAsync(s => s.Id == stateId, cancellationToken))
         {
             return null;
         }
 
-        var rows = await Page(After(
-                db.Set<District>().AsNoTracking().Where(d => d.StateId == stateId && d.PresentInSource), after), limit)
+        var rows = await Page(After(PublishedDistricts(db, scope).Where(d => d.StateId == stateId), after), limit)
             .ToListAsync(cancellationToken);
         return ToSlice(rows, limit, d =>
         {
@@ -77,13 +84,13 @@ public static class GeographyReader
     }
 
     public static async Task<Slice<SubdistrictSummary>?> ListSubdistrictsAsync(
-        DbContext db, Guid districtId, string language, Keyset? after, int limit, CancellationToken cancellationToken)
+        DbContext db, PublicationScope scope, Guid districtId, string language, Keyset? after, int limit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
         var stateCode = await (
-                from d in db.Set<District>().AsNoTracking()
+                from d in PublishedDistricts(db, scope)
                 join s in db.Set<GeoState>().AsNoTracking() on d.StateId equals s.Id
-                where d.Id == districtId && d.PresentInSource
+                where d.Id == districtId
                 select s.LgdCode)
             .SingleOrDefaultAsync(cancellationToken);
         if (stateCode is null)
@@ -92,8 +99,7 @@ public static class GeographyReader
         }
 
         var term = SubdistrictTerms.ForState(stateCode);
-        var rows = await Page(After(
-                db.Set<SubDistrict>().AsNoTracking().Where(m => m.DistrictId == districtId && m.PresentInSource), after), limit)
+        var rows = await Page(After(PublishedSubdistricts(db, scope).Where(m => m.DistrictId == districtId), after), limit)
             .ToListAsync(cancellationToken);
         return ToSlice(rows, limit, m =>
         {
@@ -104,13 +110,13 @@ public static class GeographyReader
     }
 
     public static async Task<Slice<VillageSummary>?> ListVillagesAsync(
-        DbContext db, Guid subdistrictId, string language, Keyset? after, int limit, CancellationToken cancellationToken)
+        DbContext db, PublicationScope scope, Guid subdistrictId, string language, Keyset? after, int limit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
         var parents = await (
-                from m in db.Set<SubDistrict>().AsNoTracking()
+                from m in PublishedSubdistricts(db, scope)
                 join d in db.Set<District>().AsNoTracking() on m.DistrictId equals d.Id
-                where m.Id == subdistrictId && m.PresentInSource
+                where m.Id == subdistrictId
                 select new { Subdistrict = m, District = d })
             .SingleOrDefaultAsync(cancellationToken);
         if (parents is null)
@@ -127,7 +133,7 @@ public static class GeographyReader
     }
 
     public static async Task<VillageSearchResult> SearchVillagesAsync(
-        DbContext db, VillageSearch search, string language, Keyset? after, int limit, CancellationToken cancellationToken)
+        DbContext db, PublicationScope scope, VillageSearch search, string language, Keyset? after, int limit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(search);
@@ -136,8 +142,8 @@ public static class GeographyReader
         var districtId = search.DistrictId;
         if (search.SubdistrictId is { } subdistrictId)
         {
-            var parentDistrict = await db.Set<SubDistrict>().AsNoTracking()
-                .Where(m => m.Id == subdistrictId && m.PresentInSource)
+            var parentDistrict = await PublishedSubdistricts(db, scope)
+                .Where(m => m.Id == subdistrictId)
                 .Select(m => (Guid?)m.DistrictId)
                 .SingleOrDefaultAsync(cancellationToken);
             if (parentDistrict is null || (districtId is not null && districtId != parentDistrict))
@@ -150,8 +156,8 @@ public static class GeographyReader
 
         if (districtId is { } resolvedDistrict)
         {
-            var parentState = await db.Set<District>().AsNoTracking()
-                .Where(d => d.Id == resolvedDistrict && d.PresentInSource)
+            var parentState = await PublishedDistricts(db, scope)
+                .Where(d => d.Id == resolvedDistrict)
                 .Select(d => (Guid?)d.StateId)
                 .SingleOrDefaultAsync(cancellationToken);
             if (parentState is null)
@@ -165,14 +171,14 @@ public static class GeographyReader
             }
         }
         else if (search.StateId is { } stateId
-            && !await db.Set<GeoState>().AnyAsync(s => s.Id == stateId && s.PresentInSource, cancellationToken))
+            && !await PublishedStates(db, scope).AnyAsync(s => s.Id == stateId, cancellationToken))
         {
             return new VillageSearchResult(null, "stateId");
         }
 
         var query =
             from v in db.Set<RevenueVillage>().AsNoTracking()
-            join m in db.Set<SubDistrict>().AsNoTracking() on v.SubDistrictId equals m.Id
+            join m in PublishedSubdistricts(db, scope) on v.SubDistrictId equals m.Id
             join d in db.Set<District>().AsNoTracking() on m.DistrictId equals d.Id
             where v.PresentInSource
             select new VillageRow { Village = v, Subdistrict = m, District = d };
@@ -237,10 +243,10 @@ public static class GeographyReader
     }
 
     public static async Task<Slice<GramPanchayatCoverage>?> ListGramPanchayatsAsync(
-        DbContext db, Guid villageId, string language, Keyset? after, int limit, CancellationToken cancellationToken)
+        DbContext db, PublicationScope scope, Guid villageId, string language, Keyset? after, int limit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
-        if (!await db.Set<RevenueVillage>().AnyAsync(v => v.Id == villageId && v.PresentInSource, cancellationToken))
+        if (!await PublishedVillages(db, scope).AnyAsync(v => v.Id == villageId, cancellationToken))
         {
             return null;
         }
@@ -250,12 +256,12 @@ public static class GeographyReader
     }
 
     public static async Task<VillageDetail?> GetVillageAsync(
-        DbContext db, Guid villageId, string language, CancellationToken cancellationToken)
+        DbContext db, PublicationScope scope, Guid villageId, string language, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
         var row = await (
                 from v in db.Set<RevenueVillage>().AsNoTracking()
-                join m in db.Set<SubDistrict>().AsNoTracking() on v.SubDistrictId equals m.Id
+                join m in PublishedSubdistricts(db, scope) on v.SubDistrictId equals m.Id
                 join d in db.Set<District>().AsNoTracking() on m.DistrictId equals d.Id
                 join s in db.Set<GeoState>().AsNoTracking() on d.StateId equals s.Id
                 where v.Id == villageId && v.PresentInSource
@@ -286,6 +292,52 @@ public static class GeographyReader
         public required RevenueVillage Village { get; init; }
         public required SubDistrict Subdistrict { get; init; }
         public required District District { get; init; }
+    }
+
+    // The published reference, top to bottom. Sub-districts are the unit of publication; a district or state is
+    // published only when it leads to a published sub-district.
+    private static IQueryable<SubDistrict> PublishedSubdistricts(DbContext db, PublicationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        var query = db.Set<SubDistrict>().AsNoTracking().Where(m => m.PresentInSource);
+        if (scope.IsEverything)
+        {
+            return query;
+        }
+
+        var codes = scope.Codes;
+        return query.Where(m => codes.Contains(m.LgdCode));
+    }
+
+    private static IQueryable<District> PublishedDistricts(DbContext db, PublicationScope scope)
+    {
+        var query = db.Set<District>().AsNoTracking().Where(d => d.PresentInSource);
+        if (scope.IsEverything)
+        {
+            return query;
+        }
+
+        var subdistricts = PublishedSubdistricts(db, scope);
+        return query.Where(d => subdistricts.Any(m => m.DistrictId == d.Id));
+    }
+
+    private static IQueryable<GeoState> PublishedStates(DbContext db, PublicationScope scope)
+    {
+        var query = db.Set<GeoState>().AsNoTracking().Where(s => s.PresentInSource);
+        if (scope.IsEverything)
+        {
+            return query;
+        }
+
+        var districts = PublishedDistricts(db, scope);
+        return query.Where(s => districts.Any(d => d.StateId == s.Id));
+    }
+
+    private static IQueryable<RevenueVillage> PublishedVillages(DbContext db, PublicationScope scope)
+    {
+        var subdistricts = PublishedSubdistricts(db, scope);
+        return db.Set<RevenueVillage>().AsNoTracking()
+            .Where(v => v.PresentInSource && subdistricts.Any(m => m.Id == v.SubDistrictId));
     }
 
     private static IQueryable<LocalBody> CurrentGramPanchayats(DbContext db, Guid villageId) =>
@@ -338,7 +390,7 @@ public static class GeographyReader
             .ToListAsync(cancellationToken);
         return heads.ToDictionary(
             h => h.Scope,
-            h => new ReferenceSource(Publisher, h.Scope, h.Id, h.Sequence, h.PromotedAt),
+            h => new ReferenceSource(Publisher, h.Scope, h.Id, h.Sequence, h.PromotedAt, Attribution),
             StringComparer.Ordinal);
     }
 

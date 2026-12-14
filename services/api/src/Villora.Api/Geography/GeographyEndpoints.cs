@@ -7,8 +7,9 @@ using Villora.Modules.Geography.Reading;
 namespace Villora.Api.Geography;
 
 /// <summary>
-/// Public, read-only browse and search over the imported geography reference (task 1c). These reads never activate
-/// a village or create a relationship, and nothing here is an authorization lookup.
+/// Public, read-only browse and search over the imported geography reference (task 1c), limited to the configured
+/// <see cref="GeographyPublication">publication scope</see>. These reads never activate a village or create a
+/// relationship, and nothing here is an authorization lookup.
 /// </summary>
 public static class GeographyEndpoints
 {
@@ -88,7 +89,7 @@ public static class GeographyEndpoints
     }
 
     private static async Task<IResult> ListStatesAsync(
-        string? cursor, int? limit, HttpContext http, VilloraDbContext db, PageCursors cursors, CancellationToken ct)
+        string? cursor, int? limit, HttpContext http, VilloraDbContext db, PublicationScope scope, PageCursors cursors, CancellationToken ct)
     {
         var query = await BeginAsync(http, db, cursors, cursor, limit, "states", ct);
         if (query.Problem is not null)
@@ -96,12 +97,12 @@ public static class GeographyEndpoints
             return query.Problem;
         }
 
-        var slice = await GeographyReader.ListStatesAsync(db, query.Language, query.After, query.Limit, ct);
+        var slice = await GeographyReader.ListStatesAsync(db, scope, query.Language, query.After, query.Limit, ct);
         return PageResult(http, cursors, query, slice);
     }
 
     private static async Task<IResult> ListDistrictsAsync(
-        Guid stateId, string? cursor, int? limit, HttpContext http, VilloraDbContext db, PageCursors cursors, CancellationToken ct)
+        Guid stateId, string? cursor, int? limit, HttpContext http, VilloraDbContext db, PublicationScope scope, PageCursors cursors, CancellationToken ct)
     {
         var query = await BeginAsync(http, db, cursors, cursor, limit, "districts:" + stateId.ToString("N"), ct);
         if (query.Problem is not null)
@@ -109,12 +110,12 @@ public static class GeographyEndpoints
             return query.Problem;
         }
 
-        var slice = await GeographyReader.ListDistrictsAsync(db, stateId, query.Language, query.After, query.Limit, ct);
+        var slice = await GeographyReader.ListDistrictsAsync(db, scope, stateId, query.Language, query.After, query.Limit, ct);
         return slice is null ? NotFound() : PageResult(http, cursors, query, slice);
     }
 
     private static async Task<IResult> ListSubdistrictsAsync(
-        Guid districtId, string? cursor, int? limit, HttpContext http, VilloraDbContext db, PageCursors cursors, CancellationToken ct)
+        Guid districtId, string? cursor, int? limit, HttpContext http, VilloraDbContext db, PublicationScope scope, PageCursors cursors, CancellationToken ct)
     {
         var query = await BeginAsync(http, db, cursors, cursor, limit, "subdistricts:" + districtId.ToString("N"), ct);
         if (query.Problem is not null)
@@ -122,12 +123,12 @@ public static class GeographyEndpoints
             return query.Problem;
         }
 
-        var slice = await GeographyReader.ListSubdistrictsAsync(db, districtId, query.Language, query.After, query.Limit, ct);
+        var slice = await GeographyReader.ListSubdistrictsAsync(db, scope, districtId, query.Language, query.After, query.Limit, ct);
         return slice is null ? NotFound() : PageResult(http, cursors, query, slice);
     }
 
     private static async Task<IResult> ListVillagesAsync(
-        Guid subdistrictId, string? cursor, int? limit, HttpContext http, VilloraDbContext db, PageCursors cursors, CancellationToken ct)
+        Guid subdistrictId, string? cursor, int? limit, HttpContext http, VilloraDbContext db, PublicationScope scope, PageCursors cursors, CancellationToken ct)
     {
         var query = await BeginAsync(http, db, cursors, cursor, limit, "villages:" + subdistrictId.ToString("N"), ct);
         if (query.Problem is not null)
@@ -135,13 +136,13 @@ public static class GeographyEndpoints
             return query.Problem;
         }
 
-        var slice = await GeographyReader.ListVillagesAsync(db, subdistrictId, query.Language, query.After, query.Limit, ct);
+        var slice = await GeographyReader.ListVillagesAsync(db, scope, subdistrictId, query.Language, query.After, query.Limit, ct);
         return slice is null ? NotFound() : PageResult(http, cursors, query, slice);
     }
 
     private static async Task<IResult> SearchVillagesAsync(
         string? q, Guid? stateId, Guid? districtId, Guid? subdistrictId, string? cursor, int? limit,
-        HttpContext http, VilloraDbContext db, PageCursors cursors, CancellationToken ct)
+        HttpContext http, VilloraDbContext db, PublicationScope scope, PageCursors cursors, CancellationToken ct)
     {
         var text = SearchText.Normalize(q);
         var length = SearchText.Length(text);
@@ -158,16 +159,17 @@ public static class GeographyEndpoints
         }
 
         var result = await GeographyReader.SearchVillagesAsync(
-            db, new VillageSearch(text, stateId, districtId, subdistrictId), query.Language, query.After, query.Limit, ct);
+            db, scope, new VillageSearch(text, stateId, districtId, subdistrictId), query.Language, query.After, query.Limit, ct);
         return result.Slice is null
             ? InvalidQuery(result.InvalidFilter ?? "filters", "not_found_or_incompatible")
             : PageResult(http, cursors, query, result.Slice);
     }
 
-    private static async Task<IResult> GetVillageAsync(Guid villageId, HttpContext http, VilloraDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetVillageAsync(
+        Guid villageId, HttpContext http, VilloraDbContext db, PublicationScope scope, CancellationToken ct)
     {
         var language = RequestLanguage.Resolve(http.Request);
-        var village = await GeographyReader.GetVillageAsync(db, villageId, language, ct);
+        var village = await GeographyReader.GetVillageAsync(db, scope, villageId, language, ct);
         if (village is null)
         {
             return NotFound();
@@ -178,7 +180,7 @@ public static class GeographyEndpoints
     }
 
     private static async Task<IResult> ListGramPanchayatsAsync(
-        Guid villageId, string? cursor, int? limit, HttpContext http, VilloraDbContext db, PageCursors cursors, CancellationToken ct)
+        Guid villageId, string? cursor, int? limit, HttpContext http, VilloraDbContext db, PublicationScope scope, PageCursors cursors, CancellationToken ct)
     {
         var query = await BeginAsync(http, db, cursors, cursor, limit, "gram-panchayats:" + villageId.ToString("N"), ct);
         if (query.Problem is not null)
@@ -186,7 +188,7 @@ public static class GeographyEndpoints
             return query.Problem;
         }
 
-        var slice = await GeographyReader.ListGramPanchayatsAsync(db, villageId, query.Language, query.After, query.Limit, ct);
+        var slice = await GeographyReader.ListGramPanchayatsAsync(db, scope, villageId, query.Language, query.After, query.Limit, ct);
         return slice is null ? NotFound() : PageResult(http, cursors, query, slice);
     }
 

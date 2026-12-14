@@ -13,13 +13,17 @@ public sealed record PlaceRef(
     string NameLanguage,
     bool UsedLanguageFallback);
 
-/// <summary>The imported reference revision that a result comes from.</summary>
+/// <summary>
+/// The imported reference revision that a result comes from. <see cref="Attribution"/> is the source acknowledgement
+/// that clients must show wherever this data is displayed.
+/// </summary>
 public sealed record ReferenceSource(
     string Publisher,
     string Scope,
     Guid RevisionId,
     long RevisionSequence,
-    DateTimeOffset ImportedAt);
+    DateTimeOffset ImportedAt,
+    string Attribution);
 
 public sealed record StateSummary(
     Guid Id,

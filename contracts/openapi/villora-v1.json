@@ -872,7 +872,8 @@
           "scope",
           "revisionId",
           "revisionSequence",
-          "importedAt"
+          "importedAt",
+          "attribution"
         ],
         "type": "object",
         "properties": {
@@ -897,6 +898,9 @@
           "importedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "attribution": {
+            "type": "string"
           }
         }
       },
