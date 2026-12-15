@@ -1,5 +1,17 @@
 # Building and verifying the Android APK
 
+## Connected preview APK
+
+The Android app has the same screens as the web app: real villages, sign-in, Daily Needs, and the seller and delivery portals. On Android the session refresh key is kept in Expo SecureStore and the access key only in memory (ADR 0008).
+
+1. **Run the API where the phone can reach it.** On your computer, on the same Wi-Fi as the phone: `pnpm demo -- --lan`. Find the computer's address with `ipconfig getifaddr en0` (for example `192.168.1.6`). Do this only on a trusted home network.
+2. **Build the APK in GitHub Actions** (free for this public repository): Actions → *Android preview APK (manual)* → *Run workflow*, with `api_base_url` = `http://<computer-ip>:5080`. Or from a terminal: `gh workflow run android-apk.yml -f api_base_url=http://192.168.1.6:5080`.
+3. **Install it.** Download the `villora-preview-apk` artifact (kept 3 days), copy the `.apk` to the phone and open it. Android asks you to allow installs from that source.
+4. If the computer's address changes, build again with the new address. An `http://` address allows cleartext traffic in that build only; an `https://` API never does.
+
+The APK is signed with a debug key, for direct installation by you only. It is not an app-store build.
+
+
 **Status: no APK has been built or installed.** The build configuration is prepared and partly verified; the
 Gradle build itself has not run because this machine has no JDK or Android SDK. Treat the build commands as
 unverified until you have run them once and recorded the result in the

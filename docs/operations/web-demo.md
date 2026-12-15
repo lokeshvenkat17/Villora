@@ -1,96 +1,69 @@
-# Villora web demo
+# Running Villora locally (web and Android)
 
-A runnable demonstration of the resident experience, in a browser or on an Android phone. It is built from
-the real resident app (`apps/mobile`, Expo + React Native Web). It is **not** a separate website, and it is
-**not** the admin console (`apps/admin`).
+`pnpm demo` runs the real resident app (`apps/mobile`, Expo + React Native Web) against the Villora API and your local PostgreSQL 19. It has no fictional villages and no Demo label:
+- villages come from the LGD reference for the **Narayanavanam** and **Nagari** mandals;
+- sign-in uses the local fake provider ([local sign-in](local-sign-in.md));
+- Daily Needs orders are real rows in your database.
 
-**Everything in the demo is fictional and simulated.** Two sample villages, their people, organizations,
-notices, events and posts are made up. No server is required and nothing is published or sent.
+It is still a **preview**. Sign-in uses test numbers and does not verify a real phone, so a small Preview label stays in the header.
 
 ## Run it
 
+One-time setup: [local setup](local-setup.md) (PostgreSQL 19), [importing](ap-geography/importing.md) (geography), [local sign-in](local-sign-in.md) (personas and enrollment), then the partners below.
+
 ```sh
 pnpm install --frozen-lockfile
-pnpm demo                 # http://localhost:8081
+pnpm demo                 # API on :5080 + web app on http://localhost:8081
 ```
 
-Requirements: Node 24 and pnpm 12 only. No account, no cloud service, no cost.
+The web dev server forwards `/api` to the API, so browser sign-in cookies stay on one origin. Use Chrome or Edge, which accept the API's `Secure` cookies on `http://localhost`.
 
-Static build (what you would host later):
+## Partners (operator commands)
+
+Sellers and delivery agents are registered by an operator, never by self-sign-up. Each needs a persona in user-secrets (`Identity:LocalFake:Personas:{n}:Phone|Code|Subject`).
 
 ```sh
-pnpm demo:build           # apps/mobile/dist
-pnpm demo:serve           # http://localhost:8081
+export ConnectionStrings__Villora="Host=localhost;Port=5432;Database=villora;Username=$USER"
+P=services/api/src/Villora.Api
+dotnet run --project $P -- commerce add-seller --subject seller-narayanavanam --display-name "Shop owner" \
+  --shop-name "Sri Venkateswara Kirana" --village 596289 --commission-bp 500 --operator "<you>" --reason "Pilot shop"
+dotnet run --project $P -- commerce add-agent --subject agent-narayanavanam --display-name "Ravi" \
+  --mandal 5400 --operator "<you>" --reason "Pilot delivery partner"
+dotnet run --project $P -- commerce report --since 2026-12-01 --until 2027-01-01   # commission per shop (CSV)
 ```
+
+`--village` and `--mandal` are LGD codes. Narayanavanam is 5400 and Nagari is 5406. `--commission-bp 500` means 5%.
 
 ## What to show
 
-1. **Welcome.** Villora branding, a visible Demo label, language choice (English or Telugu), "Start the demo".
-   There is no sign-in and no phone number.
-2. **Choose a village.** Two fictional villages. The choice only changes what you see.
-3. **Home.** Important notices first, then upcoming events, local information tiles, and a community preview.
-4. **Community.** One feed with filters (All, Discussions, Notices, Events). Tap *Helpful* on a post.
-5. **Announcements.** Filter by category or "Important only". Open the water-supply notice to see priority,
-   issuer, validity and a correction history. One notice is English-only and shows a language note in Telugu.
-6. **Events.** Open *Gram Sabha meeting*; choose *I'm going* or *Interested* and watch the counts change.
-7. **Village information.** Panchayat, health, school, transport and public services, each with source and
-   last-reviewed date.
-8. **Language.** More, then Language. The whole interface switches to Telugu. User posts stay in the language
-   they were written in and are never translated.
-9. **Profile.** Demo user, selected village, sample village relationships, privacy notes.
-10. **Create.** Saves a draft on the device only. It cannot publish, and says so.
-11. **Resize the window.** Wide: left sidebar and two columns. Narrow: bottom tabs.
+1. **Welcome.** Language choice, the preview scope, and "Get started".
+2. **Village.** Pick a mandal (Narayanavanam or Nagari), then a village from LGD. Repeated names show their LGD code.
+3. **Home.** Quick-action tiles (Daily needs, Announcements, Events, Community posts, Local info, Important contacts, My orders) and a Daily Needs banner. Announcements and events show empty states until those features have server data.
+4. **Daily needs.** Shops in your mandal, products by category, the cart with rupee totals, and checkout: sign in, address and phone. Pay the delivery partner in cash or UPI.
+5. **My orders.** Status and history. You can cancel until the shop accepts.
+6. **More → Seller sign-in.** Seller dashboard: accept or reject orders, add or edit products. Shows the commission rate.
+7. **More → Delivery partner sign-in.** Orders ready for pickup (no address until taken), take a delivery, then mark it delivered with cash or UPI.
+8. **Telugu.** More → Language.
 
-## What is real and what is simulated
+The whole path is checked in headless Chrome:
+
+```sh
+CUSTOMER_PHONE=<n> SELLER_PHONE=<n> AGENT_PHONE=<n> SIGNIN_CODE=<code> pnpm --filter @villora/mobile smoke
+```
+
+## Android
+
+The same screens run on Android. See [android-apk.md](android-apk.md#connected-preview-apk) to build the APK in GitHub Actions and connect a phone to your computer's API over Wi-Fi (`pnpm demo -- --lan`).
+
+## What is real and what is not yet
 
 | Area | Status |
 |---|---|
-| Screens, navigation, responsive layout, language switching, Telugu rendering | Real |
-| Reactions, event responses, notification read state, drafts | **Simulated.** Stored on this device only (browser local storage / app storage). Nothing is sent to a server. |
-| Villages, announcements, events, posts, directory | **Simulated.** Fictional sample data in `apps/mobile/src/data/demo`. |
-| Sign-in | **Simulated.** There is none. A real flow would use preview authentication with test numbers (not built). |
-| Notifications | **Simulated.** An inbox generated from the sample content. No push. |
-| Event reminders, Critical alerts, verification badges | **Not implemented**, on purpose (deferred in the ₹0 preview). The event page says reminders are unavailable. |
-| API connection | **Real, but minimal.** The only server endpoints that exist are `GET /api/v1/health/live` and `/ready`. In development the About screen calls them with the generated TypeScript client. |
+| Villages, mandals, districts (LGD, two mandals) | Real data, published with LGD attribution |
+| Sign-in, sessions, sign-out | Real sessions; the **phone is not verified** (local fake provider) |
+| Daily Needs: shops, products, orders, delivery, payment record, commission | Real, stored in PostgreSQL |
+| Online payment | Not offered; delivery partners collect cash or UPI |
+| Announcements, events, posts, village directory | No server data yet, so empty states are shown |
+| Push notifications, chat, calls, video | Not built (chat, calls and video are a later phase) |
 
-The data layer is separated from the screens. Screens read from a `ContentSource`
-(`src/data/source.ts`); today the only implementation is the demo source. A server-backed source replaces
-it in the first slice that has real endpoints.
-
-## Behaviour without the API
-
-The demo does not need the API. A static build has no server address and says so on the About screen. In
-development it probes `http://localhost:5080` and shows "Server reachable" or "Server not reachable". Both
-cases leave every screen working. To point a build at another API, set `EXPO_PUBLIC_API_BASE_URL` when
-building. It is public and compiled into the bundle, so never put a secret there.
-
-The API allows browser calls only from origins listed in `Cors:AllowedOrigins`. The development settings
-list `http://localhost:8081`; the default is none.
-
-## Languages
-
-English and Telugu, from `apps/mobile/src/i18n/locales/{en,te}.json`. A test fails if the two files differ
-in keys or placeholders, or if a Telugu string contains no Telugu script. Dates and times use the
-`Intl` formatter for `en-IN` / `te-IN` in India time.
-
-**The Telugu text has not been reviewed by a fluent speaker.** Review it before showing it to Telugu
-speakers as a polished product.
-
-## Hosting the static build for free (not done)
-
-Nothing is deployed. `dist/` is plain static files (single-page app with a `404.html` fallback), so any static
-host works. Free candidates include Cloudflare Pages, Netlify and GitHub Pages. **Check current terms and
-limits yourself first.** For example, GitHub Pages on a free plan has historically required a public
-repository. ADR 0007 applies: attach no payment method, enable no paid plan, and stop if a limit is reached.
-A host that serves the app under a sub-path (such as `https://owner.github.io/Villora/`) needs
-`experiments.baseUrl` set in `app.config.ts` before building. The build contains only fictional data and no
-secrets.
-
-## Limits
-
-- Demo only: no real users, no real data, no availability promise.
-- Browser storage is per browser profile; clearing site data resets the demo (More, then "Reset demo data" does it too).
-- Telugu text relies on the device or browser having a Telugu font, which current macOS, Android and Windows do.
-- Hidden tab screens stay mounted and are marked `inert`, so they are skipped by keyboard and screen readers.
-  Manual TalkBack, VoiceOver and keyboard review has **not** been done; only automated checks and a scripted
-  browser run.
+Telugu text has not been reviewed by a fluent speaker.

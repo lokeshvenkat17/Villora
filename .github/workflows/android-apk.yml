@@ -2,9 +2,16 @@ name: Android preview APK (manual)
 
 # Manual only: Gradle builds are slow and consume included CI minutes. The APK is debug-keystore signed,
 # suitable for direct installation by named testers, NOT for any app store. No Expo account is used.
-# UNVERIFIED: this workflow has not been run. See docs/operations/android-apk.md.
+# See docs/operations/android-apk.md.
 on:
   workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: >-
+          Villora API the app talks to, compiled into the APK (public, never a secret). For a phone on the
+          same Wi-Fi as your computer: http://<computer-ip>:5080. http:// addresses allow cleartext traffic.
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -13,6 +20,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # Read at prebuild (cleartext setting) and when Gradle bundles the JavaScript.
+      EXPO_PUBLIC_API_BASE_URL: ${{ inputs.api_base_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,7 +40,16 @@ jobs:
           distribution: zulu
           java-version: '17'
 
+      - name: Check the API address
+        run: |
+          case "$EXPO_PUBLIC_API_BASE_URL" in
+            http://*|https://*) echo "API: $EXPO_PUBLIC_API_BASE_URL" ;;
+            *) echo "api_base_url must start with http:// or https://"; exit 1 ;;
+          esac
+
       - run: pnpm install --frozen-lockfile
+
+      - run: pnpm gen:api-client
 
       - name: Generate native Android project (CNG)
         run: pnpm --filter @villora/mobile run apk:prebuild
