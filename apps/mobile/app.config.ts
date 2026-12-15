@@ -14,6 +14,11 @@ const APPLICATION_ID = 'io.github.lokeshvenkat17.villora';
 const PRIMARY = '#176B45';
 const BACKGROUND = '#F7FBF4';
 
+// Android blocks plain http:// by default. A preview build that talks to an API on the local network
+// (EXPO_PUBLIC_API_BASE_URL=http://<computer-ip>:5080) needs cleartext allowed; an https:// API never does.
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? '';
+const CLEARTEXT_API = API_BASE_URL.startsWith('http://');
+
 const config: ExpoConfig = {
   name: 'Villora',
   slug: 'villora',
@@ -45,9 +50,10 @@ const config: ExpoConfig = {
     // A single-page build: any static file host can serve it with an index.html fallback.
     bundler: 'metro',
     output: 'single',
-    name: 'Villora (demo)',
+    name: 'Villora',
     shortName: 'Villora',
-    description: 'Villora demonstration with fictional sample villages. Nothing is published.',
+    description:
+      'Villora preview for Narayanavanam and Nagari mandals: village notices and daily needs.',
     lang: 'en',
     themeColor: PRIMARY,
     backgroundColor: BACKGROUND,
@@ -55,6 +61,8 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    'expo-secure-store',
+    ['expo-build-properties', { android: { usesCleartextTraffic: CLEARTEXT_API } }],
     [
       'expo-splash-screen',
       {

@@ -1,8 +1,7 @@
 import { createVilloraClient } from '@villora/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { Platform } from 'react-native';
 
-import { resolveApiBaseUrl } from './config';
+import { apiConfigured, apiUrl, isWeb } from './http';
 
 export type ApiStatus =
   | { state: 'not-configured' }
@@ -12,11 +11,14 @@ export type ApiStatus =
 
 const REQUEST_TIMEOUT_MS = 3000;
 
-const baseUrl = resolveApiBaseUrl({
-  envBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL,
-  isWeb: Platform.OS === 'web',
-  isDev: __DEV__,
-});
+// Same address rules as every other request (see http.ts): same origin on web, the configured API on Android.
+const baseUrl = apiConfigured()
+  ? isWeb
+    ? typeof window !== 'undefined'
+      ? window.location.origin
+      : undefined
+    : apiUrl('')
+  : undefined;
 
 /** Calls only endpoints that exist today: health/live and health/ready. Never throws. */
 export async function probeApi(url: string): Promise<{ online: boolean; databaseReady: boolean }> {
