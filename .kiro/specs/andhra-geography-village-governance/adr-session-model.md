@@ -1,6 +1,6 @@
 # Proposed decision: Villora sessions after identity exchange
 
-Status: Proposed, not accepted. Decision owner: product owner. This spec-local proposal has no ADR number and reserves none.
+Status: **Accepted 2026-12-15 as [ADR 0008](../../../docs/phase-0/adr/0008-opaque-server-side-sessions.md)** for the session credential, limits and transports. The staff and bootstrap sections are accepted in principle and are implemented in task 5. Original status: Proposed, not accepted. Decision owner: product owner. This spec-local proposal has no ADR number and reserves none.
 
 [ADR 0003](../../../docs/phase-0/adr/0003-managed-otp-boundary.md) owns provider validation and identity mapping. This proposal complements it but requests one explicit amendment: use opaque, server-checked access handles **instead of** its short-lived asymmetric access tokens. Its refresh, revocation and staff requirements still apply. [ADR 0007](../../../docs/phase-0/adr/0007-zero-cost-preview-deployment.md) remains unchanged. Until the owner explicitly accepts the amendment and this session model, ADR 0003 controls; do not implement either path on the strength of this proposal.
 

@@ -4,6 +4,7 @@
 - **Date:** 2026-10-31
 - **Approved by:** Product owner
 - **Depends on:** Future real-SMS budget and India carrier/compliance proof
+- **Amended by:** [ADR 0008](0008-opaque-server-side-sessions.md), which replaces the signed access token with an opaque server-side key. The rest of this ADR is unchanged.
 
 ## Preview profile
 
