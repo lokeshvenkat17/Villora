@@ -6,7 +6,8 @@ import { isLang, type Lang } from '../i18n/languages';
  * responses and drafts here are SIMULATED. The reducer is pure so it can be tested without React.
  */
 
-export const STATE_VERSION = 1;
+// 2: village IDs are real API UUIDs; version-1 state held fictional slugs and is discarded.
+export const STATE_VERSION = 2;
 export const MAX_DRAFTS = 20;
 export const MAX_DRAFT_LENGTH = 2000;
 const MAX_ENTRIES = 500;
@@ -125,13 +126,19 @@ function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter(safeId).slice(-MAX_ENTRIES) : [];
 }
 
-function sanitizeDraft(value: unknown, villageIds: ReadonlySet<string>): Draft | null {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A village ID from the API. Whether it is still published is checked when it is loaded. */
+export function isVillageId(value: unknown): value is string {
+  return typeof value === 'string' && UUID.test(value);
+}
+
+function sanitizeDraft(value: unknown): Draft | null {
   if (!isRecord(value)) return null;
   const { id, villageId, category, language, body, createdAt } = value;
   if (
     !safeId(id) ||
-    !safeId(villageId) ||
-    !villageIds.has(villageId) ||
+    !isVillageId(villageId) ||
     typeof body !== 'string' ||
     typeof createdAt !== 'string' ||
     !isLang(language) ||
@@ -153,18 +160,13 @@ function sanitizeDraft(value: unknown, villageIds: ReadonlySet<string>): Draft |
 
 /**
  * Stored data is untrusted (another version, a corrupted file, a hand-edited browser store). Anything
- * unexpected is dropped, never repaired by guessing, and unknown village IDs are discarded.
+ * unexpected is dropped, never repaired by guessing, and malformed village IDs are discarded.
  */
-export function sanitizeState(
-  raw: unknown,
-  fallbackLanguage: Lang,
-  knownVillageIds: readonly string[],
-): DemoState {
+export function sanitizeState(raw: unknown, fallbackLanguage: Lang): DemoState {
   const base = initialState(fallbackLanguage);
   if (!isRecord(raw) || raw.version !== STATE_VERSION) return base;
 
-  const villageIds = new Set(knownVillageIds);
-  const villageId = safeId(raw.villageId) && villageIds.has(raw.villageId) ? raw.villageId : null;
+  const villageId = isVillageId(raw.villageId) ? raw.villageId : null;
 
   const rsvps: Record<string, RsvpStatus> = {};
   if (isRecord(raw.rsvps)) {
@@ -177,7 +179,7 @@ export function sanitizeState(
 
   const drafts = Array.isArray(raw.drafts)
     ? raw.drafts
-        .map((d) => sanitizeDraft(d, villageIds))
+        .map((d) => sanitizeDraft(d))
         .filter((d): d is Draft => d !== null)
         .slice(0, MAX_DRAFTS)
     : [];

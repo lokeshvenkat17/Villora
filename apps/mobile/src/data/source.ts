@@ -14,9 +14,12 @@ import type {
  * the first server-backed slice; it must not be mixed in per screen.
  */
 export interface ContentSource {
-  /** `demo` means every item is fictional and nothing is read from or written to a server. */
-  readonly kind: 'demo';
-  /** The clock every relative sample date is based on. */
+  /**
+   * `connected` content for the selected real village. Notices, events, posts and village information have no
+   * server endpoints yet, so they are empty and screens show their empty states. Nothing fictional is shown.
+   */
+  readonly kind: 'connected';
+  /** The clock used for "active" and "upcoming" checks. */
   readonly now: Date;
   villages(): Village[];
   village(id: string): Village | undefined;

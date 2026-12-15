@@ -5,12 +5,15 @@ import {
   isDraftBodyValid,
   reducer,
   sanitizeState,
+  STATE_VERSION,
   type DemoState,
   type Draft,
 } from '../src/state/demoState';
 
-const VILLAGES = ['chintalapadu', 'sundarapuram'];
-const draft = (id: string, body = 'hello', villageId = 'chintalapadu'): Draft => ({
+// Real village IDs are API UUIDs (synthetic values here).
+const VILLAGE_A = '01a26dd7-0000-7000-8000-00000000000a';
+const VILLAGE_B = '01a26dd7-0000-7000-8000-00000000000b';
+const draft = (id: string, body = 'hello', villageId = VILLAGE_A): Draft => ({
   id,
   villageId,
   category: 'discussion',
@@ -28,15 +31,15 @@ describe('reducer', () => {
   });
 
   it('completes onboarding with the chosen village', () => {
-    const next = reducer(base, { type: 'completeOnboarding', villageId: 'chintalapadu' });
-    expect(next).toMatchObject({ onboarded: true, villageId: 'chintalapadu' });
+    const next = reducer(base, { type: 'completeOnboarding', villageId: VILLAGE_A });
+    expect(next).toMatchObject({ onboarded: true, villageId: VILLAGE_A });
   });
 
   it('switches village without touching other state', () => {
-    const onboarded = reducer(base, { type: 'completeOnboarding', villageId: 'chintalapadu' });
+    const onboarded = reducer(base, { type: 'completeOnboarding', villageId: VILLAGE_A });
     const withRsvp = reducer(onboarded, { type: 'setRsvp', eventId: 'e1', status: 'going' });
-    const next = reducer(withRsvp, { type: 'selectVillage', villageId: 'sundarapuram' });
-    expect(next.villageId).toBe('sundarapuram');
+    const next = reducer(withRsvp, { type: 'selectVillage', villageId: VILLAGE_B });
+    expect(next.villageId).toBe(VILLAGE_B);
     expect(next.rsvps).toEqual({ e1: 'going' });
   });
 
@@ -85,13 +88,10 @@ describe('reducer', () => {
   });
 
   it('resets everything', () => {
-    const dirty = reducer(
-      reducer(base, { type: 'completeOnboarding', villageId: 'chintalapadu' }),
-      {
-        type: 'toggleReaction',
-        postId: 'p',
-      },
-    );
+    const dirty = reducer(reducer(base, { type: 'completeOnboarding', villageId: VILLAGE_A }), {
+      type: 'toggleReaction',
+      postId: 'p',
+    });
     expect(reducer(dirty, { type: 'reset', language: 'te' })).toEqual(initialState('te'));
   });
 });
@@ -108,34 +108,34 @@ describe('sanitizeState (stored data is untrusted)', () => {
   const valid: DemoState = {
     ...initialState('te'),
     onboarded: true,
-    villageId: 'sundarapuram',
+    villageId: VILLAGE_B,
     reactions: ['p1'],
     rsvps: { e1: 'going' },
     readNotifications: ['n1'],
-    drafts: [draft('d1', 'ok', 'sundarapuram')],
+    drafts: [draft('d1', 'ok', VILLAGE_B)],
   };
 
   it('round-trips valid state', () => {
-    expect(sanitizeState(JSON.parse(JSON.stringify(valid)), 'en', VILLAGES)).toEqual(valid);
+    expect(sanitizeState(JSON.parse(JSON.stringify(valid)), 'en')).toEqual(valid);
   });
 
   it.each([null, undefined, 42, 'text', [], {}, { version: 99 }])(
     'falls back to defaults for %p',
     (raw) => {
-      expect(sanitizeState(raw, 'en', VILLAGES)).toEqual(initialState('en'));
+      expect(sanitizeState(raw, 'en')).toEqual(initialState('en'));
     },
   );
 
   it('forgets an unknown village and the onboarding that depended on it', () => {
-    const state = sanitizeState({ ...valid, villageId: 'not-a-village' }, 'en', VILLAGES);
+    const state = sanitizeState({ ...valid, villageId: 'not-a-village' }, 'en');
     expect(state.villageId).toBeNull();
     expect(state.onboarded).toBe(false);
   });
 
   it('rejects an unsupported language but keeps the rest', () => {
-    const state = sanitizeState({ ...valid, language: 'fr' }, 'en', VILLAGES);
+    const state = sanitizeState({ ...valid, language: 'fr' }, 'en');
     expect(state.language).toBe('en');
-    expect(state.villageId).toBe('sundarapuram');
+    expect(state.villageId).toBe(VILLAGE_B);
   });
 
   it('drops malformed RSVPs, drafts and list entries', () => {
@@ -155,16 +155,31 @@ describe('sanitizeState (stored data is untrusted)', () => {
         ],
       },
       'en',
-      VILLAGES,
     );
     expect(state.reactions).toEqual(['ok']);
     expect(state.rsvps).toEqual({ e1: 'going' });
     expect(state.drafts.map((d) => d.id)).toEqual(['good']);
   });
 
+  it('discards version-1 state, which held fictional village slugs', () => {
+    const old = { version: 1, onboarded: true, villageId: 'chintalapadu', language: 'te' };
+    expect(sanitizeState(old, 'en')).toEqual(initialState('en'));
+  });
+
+  it('drops a stored village ID that is not an API UUID', () => {
+    const state = sanitizeState(
+      { ...initialState('en'), onboarded: true, villageId: 'chintalapadu' },
+      'en',
+    );
+    expect(state.villageId).toBeNull();
+    expect(state.onboarded).toBe(false);
+  });
+
   it('does not let prototype-pollution style keys in', () => {
-    const raw = JSON.parse('{"version":1,"rsvps":{"__proto__":"going","e1":"going"}}');
-    const state = sanitizeState(raw, 'en', VILLAGES);
+    const raw = JSON.parse(
+      `{"version":${STATE_VERSION},"rsvps":{"__proto__":"going","e1":"going"}}`,
+    );
+    const state = sanitizeState(raw, 'en');
     expect(Object.keys(state.rsvps)).toEqual(['e1']);
     expect(({} as Record<string, unknown>).going).toBeUndefined();
   });

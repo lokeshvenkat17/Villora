@@ -41,6 +41,9 @@ const HIDDEN_ROUTES = [
   'profile',
   'about',
   'sign-in',
+  'daily-needs',
+  'shop/[sellerId]',
+  'orders',
 ];
 
 /**

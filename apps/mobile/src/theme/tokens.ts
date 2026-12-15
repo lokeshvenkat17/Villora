@@ -26,6 +26,11 @@ export const colors = {
   danger: '#B3261E',
   dangerSoft: '#FBE7E5',
 
+  // Quick-action tile families (Home). Text and icons on these use the matching dark colour.
+  purple: '#5E3591',
+  purpleSoft: '#EFE7F8',
+  gold: '#6B4E00',
+  goldSoft: '#FFF1C2',
   focusRing: '#2878AB',
   overlay: 'rgba(18, 58, 43, 0.08)',
 } as const;

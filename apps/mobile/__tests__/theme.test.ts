@@ -26,11 +26,17 @@ describe('colour contrast (WCAG 2.2 AA: 4.5:1 for text, 3:1 for non-text)', () =
     ['primary text on surface', colors.primary, colors.surface],
     ['primary text on background', colors.primary, colors.background],
     ['dark text on accent (orange) buttons', colors.onAccent, colors.accent],
-    ['demo/important badge text', colors.accentText, colors.accentSoft],
-    ['demo banner text on page', colors.accentText, colors.background],
+    ['important badge text', colors.accentText, colors.accentSoft],
+    ['accent text on page', colors.accentText, colors.background],
     ['info badge text', colors.infoText, colors.infoSoft],
     ['white on deep green (welcome hero)', colors.onPrimary, colors.deepGreen],
     ['danger text on surface', colors.danger, colors.surface],
+    ['info icon/text on soft blue tile', colors.infoText, colors.infoSoft],
+    ['purple icon/text on soft purple tile', colors.purple, colors.purpleSoft],
+    ['gold icon/text on soft gold tile', colors.gold, colors.goldSoft],
+    ['tile label on soft gold tile', colors.textPrimary, colors.goldSoft],
+    ['tile label on soft purple tile', colors.textPrimary, colors.purpleSoft],
+    ['white on primary banner', colors.onPrimary, colors.primary],
   ];
 
   it.each(textPairs)('%s', (_name, fg, bg) => {

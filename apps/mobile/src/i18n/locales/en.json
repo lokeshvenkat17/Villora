@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Villora",
-    "tagline": "Your village at a glance"
+    "tagline": "Your village · Your people · Always connected"
   },
   "languages": {
     "en": "English",
@@ -15,12 +15,9 @@
     "language": "Language"
   },
   "demo": {
-    "banner": "Demonstration with fictional sample data. Nothing is published or sent.",
-    "badge": "Demo",
-    "localOnly": "Demo: stored on this device only.",
-    "fictionalVillage": "Fictional sample village",
-    "sampleSource": "Sample data (fictional)",
-    "demoOrg": "Demo organization"
+    "localOnly": "Stored on this device only.",
+    "sampleSource": "Preview data",
+    "demoOrg": "Preview organization"
   },
   "nav": {
     "home": "Home",
@@ -37,20 +34,28 @@
   },
   "welcome": {
     "title": "Welcome to Villora",
-    "subtitle": "Notices, events and local information for your village, in one place.",
+    "subtitle": "Notices, events and daily needs for your village, in one place.",
     "languagePrompt": "Choose your language",
-    "start": "Start the demo",
-    "noSignIn": "No sign-in and no phone number needed in this demo.",
-    "notReal": "This is a demonstration with fictional villages. It is not connected to a real service."
+    "start": "Get started",
+    "noSignIn": "Look around first. Sign in when you want to order.",
+    "notReal": "Preview for Narayanavanam and Nagari mandals."
   },
   "village": {
-    "title": "Choose a village",
+    "title": "Choose your village",
     "titleSwitch": "Switch village",
-    "subtitle": "Pick a sample village to explore. You can change it any time.",
+    "subtitle": "Choose your mandal, then your village. You can change it any time.",
     "select": "Select {{name}}",
     "selected": "Selected",
     "contextNote": "The selected village only changes what you see. It does not give you any permissions.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "chooseMandal": "Your mandal",
+    "chooseVillage": "Villages in {{mandal}}",
+    "mandalOf": "{{district}} district",
+    "filter": "Search villages",
+    "noMatch": "No village matches.",
+    "changeMandal": "Change mandal",
+    "loadError": "Could not load the villages. Check the connection and try again.",
+    "notMapped": "No gram panchayat mapped in LGD"
   },
   "home": {
     "importantNotices": "Important notices",
@@ -59,7 +64,23 @@
     "fromCommunity": "From the community",
     "seeAll": "See all",
     "nothingImportant": "No important notices right now.",
-    "noEvents": "No upcoming events."
+    "noEvents": "No upcoming events.",
+    "bannerTitle": "Our village, our community",
+    "bannerSubtitle": "Together for a better tomorrow",
+    "quickActions": "Quick actions",
+    "latestAnnouncements": "Latest announcements",
+    "noAnnouncements": "No announcements for this village yet.",
+    "dailyNeedsCta": "Order milk, vegetables and groceries from shops in your mandal.",
+    "orderNow": "Order now",
+    "tile": {
+      "dailyNeeds": "Daily needs",
+      "announcements": "Announcements",
+      "events": "Events",
+      "community": "Community posts",
+      "localInfo": "Local info",
+      "contacts": "Important contacts",
+      "orders": "My orders"
+    }
   },
   "community": {
     "title": "Community",
@@ -134,7 +155,7 @@
   },
   "directory": {
     "title": "Village information",
-    "subtitle": "Public places and services (sample data)",
+    "subtitle": "Public places and services",
     "filterLabel": "Filter by category",
     "all": "All",
     "hours": "Hours",
@@ -142,7 +163,7 @@
     "services": "Services",
     "lastReviewed": "Last reviewed {{date}}",
     "source": "Source: {{source}}",
-    "noContact": "Contact numbers are not included in the demo.",
+    "noContact": "Contact numbers are added only after they are verified.",
     "category": {
       "panchayat": "Panchayat",
       "health": "Health",
@@ -157,12 +178,12 @@
     "upcomingEvent": "Upcoming event: {{title}}",
     "markAllRead": "Mark all as read",
     "empty": "You are all caught up.",
-    "pushNote": "Push notifications are not enabled in this demo."
+    "pushNote": "Push notifications are not enabled yet."
   },
   "create": {
     "title": "Create",
     "postingTo": "For {{village}}",
-    "previewRule": "In the preview, only approved contributors can publish. This demo only saves drafts on your device.",
+    "previewRule": "In the preview, only approved contributors can publish. Drafts are saved on your device.",
     "category": "Category",
     "bodyLabel": "What would you like to share?",
     "bodyPlaceholder": "Write in Telugu or English",
@@ -184,54 +205,53 @@
     "events": "Events",
     "language": "Language",
     "switchVillage": "Switch village",
-    "about": "About this demo",
-    "reset": "Reset demo data",
-    "resetHelp": "This clears your language, village, responses and drafts on this device.",
+    "about": "About Villora",
+    "reset": "Reset this device",
+    "resetHelp": "This clears your language, village and drafts on this device.",
     "resetConfirm": "Reset",
     "cancel": "Cancel",
-    "signIn": "Sign in (preview)"
+    "signIn": "Sign in",
+    "dailyNeeds": "Daily needs",
+    "orders": "My orders",
+    "partners": "For shops and delivery partners",
+    "seller": "Seller sign-in",
+    "delivery": "Delivery partner sign-in"
   },
   "about": {
-    "title": "About this demo",
-    "intro": "Villora is a demonstration. The villages, people, notices and events are fictional.",
-    "local": "Reactions, responses and drafts are stored only on this device. Nothing is sent to a server.",
-    "simulatedTitle": "Simulated in this demo",
+    "title": "About Villora",
+    "intro": "Villora is in preview for Narayanavanam and Nagari mandals. Village names and codes come from the Local Government Directory (LGD).",
+    "local": "Drafts and your language choice are stored on this device.",
+    "simulatedTitle": "Not available yet",
     "simulated": {
-      "signIn": "Sign-in (no real phone verification)",
-      "content": "Villages, notices, events and posts",
-      "interactions": "Reactions, event responses and drafts",
-      "notifications": "Notifications"
+      "signIn": "Real phone verification (preview sign-in uses test numbers)",
+      "content": "Notices, events and posts from village staff",
+      "interactions": "Online payment (pay the delivery partner in cash or UPI)",
+      "notifications": "Push notifications"
     },
     "serverTitle": "Server connection",
-    "notConfigured": "No server address is configured. The demo runs entirely on sample data.",
+    "notConfigured": "No server address is configured in this build.",
     "checking": "Checking the server…",
     "apiOnline": "Server reachable",
-    "apiOffline": "Server not reachable. The demo keeps working with sample data.",
+    "apiOffline": "Server not reachable.",
     "dbReady": "Database ready",
     "dbNotReady": "Database not ready",
     "version": "Version {{version}} ({{profile}})"
   },
   "profile": {
     "title": "Profile",
-    "demoUser": "Demo Resident",
-    "sampleAccount": "Sample account (not a real person)",
-    "yourVillages": "Your villages",
     "selectedVillage": "Selected village",
     "privacyTitle": "Privacy",
-    "privacyPhone": "Phone number: never shown to others. This demo does not use a real phone number.",
+    "privacyPhone": "Your phone number is never shown to other residents.",
     "privacyFollow": "Following a village does not prove that you live there.",
     "authNote": "Preview sign-in does not verify a real phone number.",
-    "intent": {
-      "resident": "Resident (self-declared)",
-      "follower": "Follower",
-      "nativeAway": "From here, living elsewhere"
-    }
+    "signedOut": "Not signed in",
+    "signedInAs": "Signed in"
   },
   "signIn": {
-    "title": "Sign in (preview)",
+    "title": "Sign in",
     "previewBadge": "Local preview",
     "notice": "Preview sign-in does not verify a real phone number. No SMS is sent; use the test number and code set up on this computer.",
-    "unavailable": "Sign-in works only when this app is opened from the Villora API's address (http://localhost:5080). The rest of the demo still works here.",
+    "unavailable": "Sign-in is not available: this app cannot reach the Villora server.",
     "checking": "Checking whether you are signed in…",
     "signedIn": "Signed in",
     "since": "Signed in at {{time}}",
@@ -249,5 +269,118 @@
       "throttled": "Too many attempts. Wait a few minutes and try again.",
       "unavailable": "Sign-in is not available right now. Try again in a moment."
     }
+  },
+  "preview": {
+    "badge": "Preview"
+  },
+  "dn": {
+    "title": "Daily needs",
+    "subtitle": "Shops delivering in {{mandal}}",
+    "noSellers": "No shops are delivering in this mandal yet.",
+    "productCount": "{{count}} products",
+    "payOnDelivery": "Pay the delivery partner in cash or UPI when your order arrives.",
+    "noProducts": "This shop has no products available right now.",
+    "add": "Add",
+    "increase": "Add one {{name}}",
+    "decrease": "Remove one {{name}}",
+    "inCart": "{{count}} in cart",
+    "cartSummary": "{{count}} items · {{total}}",
+    "checkout": "Review order",
+    "address": "Delivery address",
+    "addressHint": "House number, street and landmark",
+    "phone": "Contact phone",
+    "note": "Note for the shop (optional)",
+    "place": "Place order · {{total}}",
+    "placing": "Placing your order…",
+    "placed": "Order placed. The shop will confirm it soon.",
+    "viewOrders": "View my orders",
+    "signInToOrder": "Sign in to place your order. Your cart is kept.",
+    "privacy": "Only the shop and your delivery partner see your address and phone.",
+    "loadError": "Could not load. Check the connection and try again.",
+    "chooseVillageFirst": "Choose your village first.",
+    "error": {
+      "address": "Enter the delivery address (at least 5 characters).",
+      "phone": "Enter a 10-digit Indian mobile number.",
+      "unavailable": "Something in your cart is no longer available. Refresh and try again.",
+      "tooMany": "You already have 5 open orders. Wait for one to finish.",
+      "generic": "The order could not be placed. Your cart is kept; try again."
+    },
+    "category": {
+      "groceries": "Groceries",
+      "vegetables": "Vegetables",
+      "fruits": "Fruits",
+      "dairy": "Dairy",
+      "household": "Household",
+      "other": "Other"
+    }
+  },
+  "orders": {
+    "title": "My orders",
+    "empty": "You have no orders yet.",
+    "signIn": "Sign in to see your orders.",
+    "cancel": "Cancel order",
+    "total": "Total {{total}}",
+    "placedAt": "Placed {{time}}",
+    "paid": "Paid by {{method}}: {{amount}}",
+    "reason": "Shop's reason: {{reason}}",
+    "changed": "This order changed. It has been refreshed.",
+    "status": {
+      "placed": "Placed",
+      "accepted": "Accepted by the shop",
+      "rejected": "Rejected by the shop",
+      "cancelled": "Cancelled",
+      "out_for_delivery": "Out for delivery",
+      "delivered": "Delivered"
+    },
+    "method": {
+      "cash": "Cash",
+      "upi": "UPI"
+    }
+  },
+  "seller": {
+    "title": "My shop",
+    "signInTitle": "Seller sign-in",
+    "notSeller": "This account is not registered as a seller. Ask Villora to register your shop.",
+    "orders": "Orders",
+    "products": "Products",
+    "noOrders": "No orders yet.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "rejectReason": "Reason for rejecting",
+    "confirmReject": "Confirm reject",
+    "addProduct": "Add product",
+    "edit": "Edit",
+    "name": "Product name",
+    "unit": "Unit (for example 1 kg)",
+    "price": "Price in rupees",
+    "category": "Category",
+    "available": "Available",
+    "unavailable": "Not available",
+    "save": "Save",
+    "cancel": "Cancel",
+    "commission": "Villora commission: {{percent}}% of each delivered order",
+    "invalid": "Check the name, unit and price.",
+    "changed": "This changed elsewhere. It has been refreshed; try again.",
+    "signOut": "Sign out",
+    "noProducts": "No products yet. Add your first product.",
+    "deliverTo": "Deliver to: {{address}}",
+    "phone": "Phone: {{phone}}",
+    "note": "Note: {{note}}"
+  },
+  "agent": {
+    "title": "Deliveries",
+    "signInTitle": "Delivery partner sign-in",
+    "notAgent": "This account is not registered as a delivery partner.",
+    "available": "Ready for pickup",
+    "mine": "My deliveries",
+    "noAvailable": "No orders are waiting in your mandal.",
+    "noMine": "You have no deliveries yet.",
+    "claim": "Take this delivery",
+    "collect": "Collect {{amount}}",
+    "markCash": "Delivered · cash received",
+    "markUpi": "Delivered · UPI received",
+    "taken": "Another partner already took this delivery.",
+    "from": "From {{shop}}",
+    "addressAfterClaim": "The address appears after you take the delivery."
   }
 }

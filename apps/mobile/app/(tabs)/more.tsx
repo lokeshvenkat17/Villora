@@ -14,7 +14,17 @@ import { Touchable } from '../../src/components/Touchable';
 import { useDemo } from '../../src/state/DemoStateProvider';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 
-type Destination = '/profile' | '/directory' | '/announcements' | '/events' | '/about' | '/sign-in';
+type Destination =
+  | '/profile'
+  | '/directory'
+  | '/announcements'
+  | '/events'
+  | '/about'
+  | '/sign-in'
+  | '/daily-needs'
+  | '/orders'
+  | '/seller'
+  | '/delivery';
 
 function MenuRow({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
@@ -48,6 +58,8 @@ export default function MoreScreen() {
       <PageHeader title={t('more.title')} />
 
       <Card style={{ padding: spacing.sm }}>
+        <MenuRow icon="basket-outline" label={t('more.dailyNeeds')} onPress={go('/daily-needs')} />
+        <MenuRow icon="receipt-outline" label={t('more.orders')} onPress={go('/orders')} />
         <MenuRow icon="person-circle-outline" label={t('more.profile')} onPress={go('/profile')} />
         <MenuRow
           icon="information-circle-outline"
@@ -66,7 +78,15 @@ export default function MoreScreen() {
           onPress={() => router.push({ pathname: '/village', params: { mode: 'switch' } })}
         />
         <MenuRow icon="log-in-outline" label={t('more.signIn')} onPress={go('/sign-in')} />
-        <MenuRow icon="flask-outline" label={t('more.about')} onPress={go('/about')} />
+        <MenuRow icon="information-outline" label={t('more.about')} onPress={go('/about')} />
+      </Card>
+
+      <Card style={{ padding: spacing.sm }}>
+        <AppText variant="heading" accessibilityRole="header" style={{ padding: spacing.sm }}>
+          {t('more.partners')}
+        </AppText>
+        <MenuRow icon="storefront-outline" label={t('more.seller')} onPress={go('/seller')} />
+        <MenuRow icon="bicycle-outline" label={t('more.delivery')} onPress={go('/delivery')} />
       </Card>
 
       <Card>

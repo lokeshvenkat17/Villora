@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { createDemoContentSource } from '../src/data/demo';
-import { ContentProvider } from '../src/data/ContentProvider';
+import { ContentProvider, createConnectedContentSource } from '../src/data/ContentProvider';
+import type { EventItem, Post } from '../src/data/types';
 import { LanguageSwitcher } from '../src/components/LanguageSwitcher';
 import { PostCard } from '../src/components/PostCard';
 import { RsvpPanel } from '../src/components/RsvpPanel';
@@ -10,7 +10,35 @@ import i18n from '../src/i18n';
 import { DemoStateProvider, useDemo } from '../src/state/DemoStateProvider';
 import type { DemoStorage } from '../src/state/storage';
 
-const source = createDemoContentSource(new Date('2026-11-23T10:00:00Z'));
+const source = createConnectedContentSource(new Date('2026-11-23T10:00:00Z'));
+const VILLAGE = '01a26dd7-0000-7000-8000-00000000000a';
+
+// Synthetic items: these components render server content once those endpoints exist.
+const event: EventItem = {
+  id: 'evt-test',
+  villageId: VILLAGE,
+  title: { en: 'Test meeting', te: 'పరీక్ష సమావేశం' },
+  description: { en: 'A synthetic event.' },
+  venue: { en: 'Test hall' },
+  organizer: { en: 'Test organizer' },
+  startsAt: '2026-11-25T05:30:00Z',
+  endsAt: '2026-11-25T07:30:00Z',
+  timeZone: 'Asia/Kolkata',
+  listedAt: '2026-11-20T05:30:00Z',
+  goingCount: 48,
+  interestedCount: 12,
+};
+const telugu: Post = {
+  id: 'post-test',
+  villageId: VILLAGE,
+  authorName: 'Test Resident',
+  category: 'update',
+  language: 'te',
+  body: 'చెరువు గట్టు పని పూర్తయింది.',
+  postedAt: '2026-11-22T05:30:00Z',
+  helpfulCount: 5,
+  commentCount: 0,
+};
 
 function memoryStorage(initial: unknown = null): DemoStorage & { saved: unknown[] } {
   const saved: unknown[] = [];
@@ -75,8 +103,6 @@ describe('LanguageSwitcher', () => {
 });
 
 describe('RsvpPanel', () => {
-  const event = source.event('evt-c1')!;
-
   it('adds the simulated response to the count and says it is stored on the device only', async () => {
     const { storage } = await mount(<RsvpPanel event={event} />);
     expect(await screen.findByText(/48 going/)).toBeOnTheScreen();
@@ -88,7 +114,7 @@ describe('RsvpPanel', () => {
     expect(screen.getByText(/stored on this device only/)).toBeOnTheScreen();
     expect(screen.getByText(/reminders are not available/)).toBeOnTheScreen();
     expect((storage.saved.at(-1) as { rsvps: Record<string, string> }).rsvps).toEqual({
-      'evt-c1': 'going',
+      'evt-test': 'going',
     });
   });
 
@@ -105,8 +131,6 @@ describe('RsvpPanel', () => {
 });
 
 describe('PostCard', () => {
-  const telugu = source.posts('chintalapadu').find((p) => p.language === 'te')!;
-
   it('shows the post in its own language even when the interface is English, and toggles Helpful', async () => {
     await mount(<PostCard post={telugu} />);
 

@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { Platform } from 'react-native';
 
-import { useContent } from '../data/ContentProvider';
 import type { PostCategory } from '../data/types';
 import i18n from '../i18n';
 import { detectDeviceLanguage, type Lang } from '../i18n/languages';
@@ -56,7 +55,6 @@ export function DemoStateProvider({
   children: ReactNode;
   storage?: DemoStorage;
 }) {
-  const content = useContent();
   const [state, dispatch] = useReducer(reducer, undefined, () =>
     initialState(detectDeviceLanguage()),
   );
@@ -67,14 +65,13 @@ export function DemoStateProvider({
     let cancelled = false;
     void storage.load().then((raw) => {
       if (cancelled) return;
-      const villageIds = content.villages().map((v) => v.id);
-      dispatch({ type: 'hydrate', state: sanitizeState(raw, detectDeviceLanguage(), villageIds) });
+      dispatch({ type: 'hydrate', state: sanitizeState(raw, detectDeviceLanguage()) });
       setReady(true);
     });
     return () => {
       cancelled = true;
     };
-  }, [storage, content]);
+  }, [storage]);
 
   useEffect(() => {
     if (ready) void storage.save(state);

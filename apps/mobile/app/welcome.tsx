@@ -25,7 +25,7 @@ function Feature({ icon, text }: { icon: IconName; text: string }) {
   );
 }
 
-/** First screen: branding, language, and a clearly labelled demo entry. No sign-in, no phone number. */
+/** First screen: branding, language and the preview label. Signing in is optional until ordering. */
 export default function WelcomeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -53,9 +53,9 @@ export default function WelcomeScreen() {
           </AppText>
           {wide ? (
             <View style={{ gap: spacing.md, marginTop: spacing.xl }}>
+              <Feature icon="basket" text={t('home.tile.dailyNeeds')} />
               <Feature icon="megaphone" text={t('home.importantNotices')} />
               <Feature icon="calendar" text={t('home.upcomingEvents')} />
-              <Feature icon="information-circle" text={t('home.villageInfo')} />
               <Feature icon="chatbubbles" text={t('home.fromCommunity')} />
             </View>
           ) : null}
@@ -67,7 +67,7 @@ export default function WelcomeScreen() {
         contentContainerStyle={[styles.panelContent, { paddingBottom: insets.bottom + spacing.xl }]}
       >
         <View style={styles.form}>
-          <Badge label={t('demo.badge')} tone="demo" icon="flask" />
+          <Badge label={t('preview.badge')} tone="info" icon="flask-outline" />
           <AppText variant="title" accessibilityRole="header">
             {t('welcome.title')}
           </AppText>
@@ -92,7 +92,7 @@ export default function WelcomeScreen() {
             <AppText variant="caption" color={colors.textSecondary}>
               {t('welcome.noSignIn')}
             </AppText>
-            <AppText variant="caption" color={colors.accentText}>
+            <AppText variant="caption" color={colors.textSecondary}>
               {t('welcome.notReal')}
             </AppText>
           </View>
