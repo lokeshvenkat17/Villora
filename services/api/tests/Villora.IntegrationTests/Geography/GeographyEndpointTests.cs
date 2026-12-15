@@ -399,7 +399,12 @@ public sealed class GeographyEndpointTests : IAsyncLifetime
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration((_, config) =>
             {
-                var values = new Dictionary<string, string?> { ["ConnectionStrings:Villora"] = connectionString };
+                // Publish the whole synthetic reference unless a test narrows it.
+                var values = new Dictionary<string, string?>
+                {
+                    ["ConnectionStrings:Villora"] = connectionString,
+                    ["Geography:Publication:All"] = "true",
+                };
                 foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
                 {
                     values[key] = value;
