@@ -1,6 +1,6 @@
 # Task 2 plan: sign-in with a local fake provider
 
-Status: **Proposed, waiting for owner approval.** Nothing here is built yet. Depends on: the session decision below, and approval of the new `identity` database tables.
+Status: **Approved 2026-12-15; local slice built.** Done: 2.0–2.5, 2.6 (enroll and disable), 2.7 for the browser, 2.8 docs. Not yet: the Android SecureStore path in the app (the API's native transport is built and tested), `identity revoke-sessions` (disable already revokes), and Firebase. See [local sign-in guide](../../../docs/operations/local-sign-in.md).
 
 ## Scope
 
