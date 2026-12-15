@@ -35,6 +35,7 @@
     <ProjectReference Include="..\Villora.Modules.Notifications\Villora.Modules.Notifications.csproj" />
     <ProjectReference Include="..\Villora.Modules.Administration\Villora.Modules.Administration.csproj" />
     <ProjectReference Include="..\Villora.Modules.Audit\Villora.Modules.Audit.csproj" />
+    <ProjectReference Include="..\Villora.Modules.Commerce\Villora.Modules.Commerce.csproj" />
   </ItemGroup>
 
 </Project>

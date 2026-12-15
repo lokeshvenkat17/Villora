@@ -2,6 +2,7 @@ using System.Reflection;
 using Villora.Modules.Administration;
 using Villora.Modules.Announcements;
 using Villora.Modules.Audit;
+using Villora.Modules.Commerce;
 using Villora.Modules.Community;
 using Villora.Modules.Directory;
 using Villora.Modules.Events;
@@ -14,7 +15,7 @@ using Villora.Modules.Trust;
 
 namespace Villora.Api.Persistence;
 
-/// <summary>The approved Phase 1 modules. The composition root is the only place that lists them all.</summary>
+/// <summary>The approved modules (twelve from Phase 0 plus Commerce, ADR 0009). The composition root is the only place that lists them all.</summary>
 public static class ModuleCatalog
 {
     public static IReadOnlyList<(string Name, Assembly Assembly)> Modules { get; } =
@@ -31,5 +32,6 @@ public static class ModuleCatalog
         (NotificationsModule.Name, typeof(NotificationsModule).Assembly),
         (AdministrationModule.Name, typeof(AdministrationModule).Assembly),
         (AuditModule.Name, typeof(AuditModule).Assembly),
+        (CommerceModule.Name, typeof(CommerceModule).Assembly),
     ];
 }

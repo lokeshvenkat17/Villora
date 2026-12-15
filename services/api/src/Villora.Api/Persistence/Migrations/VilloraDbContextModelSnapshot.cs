@@ -81,6 +81,370 @@ namespace Villora.Api.Persistence.Migrations
                     b.ToTable("security_events", "audit");
                 });
 
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.DeliveryAgent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("display_name");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("SubdistrictId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subdistrict_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("delivery_agents", "commerce", t =>
+                        {
+                            t.HasCheckConstraint("ck_delivery_agents_status", "status IN ('active', 'suspended')");
+                        });
+                });
+
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.Order", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long?>("CollectedPaise")
+                        .HasColumnType("bigint")
+                        .HasColumnName("collected_paise");
+
+                    b.Property<int>("CommissionBasisPoints")
+                        .HasColumnType("integer")
+                        .HasColumnName("commission_basis_points");
+
+                    b.Property<long?>("CommissionPaise")
+                        .HasColumnType("bigint")
+                        .HasColumnName("commission_paise");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("contact_phone");
+
+                    b.Property<Guid>("CustomerUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_user_id");
+
+                    b.Property<DateTimeOffset?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<string>("DeliveryAddress")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("delivery_address");
+
+                    b.Property<Guid?>("DeliveryAgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("delivery_agent_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("PaymentMethod")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("payment_method");
+
+                    b.Property<DateTimeOffset>("PlacedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("placed_at");
+
+                    b.Property<string>("RejectReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reject_reason");
+
+                    b.Property<Guid>("SellerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("seller_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("SubdistrictId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subdistrict_id");
+
+                    b.Property<long>("SubtotalPaise")
+                        .HasColumnType("bigint")
+                        .HasColumnName("subtotal_paise");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("village_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerUserId", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("DeliveryAgentId", "Status");
+
+                    b.HasIndex("SellerId", "Status", "PlacedAt");
+
+                    b.HasIndex("SubdistrictId", "Status", "PlacedAt");
+
+                    b.ToTable("orders", "commerce", t =>
+                        {
+                            t.HasCheckConstraint("ck_orders_delivered_paid", "status <> 'delivered' OR (payment_method IS NOT NULL AND collected_paise IS NOT NULL AND commission_paise IS NOT NULL AND delivery_agent_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_orders_payment_method", "payment_method IS NULL OR payment_method IN ('cash', 'upi')");
+
+                            t.HasCheckConstraint("ck_orders_status", "status IN ('placed', 'accepted', 'rejected', 'cancelled', 'out_for_delivery', 'delivered')");
+                        });
+                });
+
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.OrderEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ActorRole")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("actor_role");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId", "At");
+
+                    b.ToTable("order_events", "commerce");
+                });
+
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.OrderItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("LineTotalPaise")
+                        .HasColumnType("bigint")
+                        .HasColumnName("line_total_paise");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("unit");
+
+                    b.Property<long>("UnitPricePaise")
+                        .HasColumnType("bigint")
+                        .HasColumnName("unit_price_paise");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("order_items", "commerce", t =>
+                        {
+                            t.HasCheckConstraint("ck_order_items_quantity", "quantity BETWEEN 1 AND 99");
+                        });
+                });
+
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.Product", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Available")
+                        .HasColumnType("boolean")
+                        .HasColumnName("available");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("category");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("PricePaise")
+                        .HasColumnType("bigint")
+                        .HasColumnName("price_paise");
+
+                    b.Property<Guid>("SellerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("seller_id");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("unit");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SellerId", "Name");
+
+                    b.ToTable("products", "commerce", t =>
+                        {
+                            t.HasCheckConstraint("ck_products_price", "price_paise > 0 AND price_paise <= 10000000");
+                        });
+                });
+
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.Seller", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("CommissionBasisPoints")
+                        .HasColumnType("integer")
+                        .HasColumnName("commission_basis_points");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ShopName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("shop_name");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("SubdistrictId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subdistrict_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("village_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.HasIndex("SubdistrictId", "Status");
+
+                    b.ToTable("sellers", "commerce", t =>
+                        {
+                            t.HasCheckConstraint("ck_sellers_commission", "commission_basis_points BETWEEN 0 AND 5000");
+
+                            t.HasCheckConstraint("ck_sellers_status", "status IN ('active', 'suspended')");
+                        });
+                });
+
             modelBuilder.Entity("Villora.Modules.Geography.Domain.District", b =>
                 {
                     b.Property<Guid>("Id")
@@ -891,6 +1255,53 @@ namespace Villora.Api.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.Order", b =>
+                {
+                    b.HasOne("Villora.Modules.Commerce.Domain.DeliveryAgent", null)
+                        .WithMany()
+                        .HasForeignKey("DeliveryAgentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Villora.Modules.Commerce.Domain.Seller", null)
+                        .WithMany()
+                        .HasForeignKey("SellerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.OrderEvent", b =>
+                {
+                    b.HasOne("Villora.Modules.Commerce.Domain.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.OrderItem", b =>
+                {
+                    b.HasOne("Villora.Modules.Commerce.Domain.Order", null)
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Villora.Modules.Commerce.Domain.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.Product", b =>
+                {
+                    b.HasOne("Villora.Modules.Commerce.Domain.Seller", null)
+                        .WithMany()
+                        .HasForeignKey("SellerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Villora.Modules.Geography.Domain.District", b =>
                 {
                     b.HasOne("Villora.Modules.Geography.Domain.ImportRevision", null)
@@ -1059,6 +1470,11 @@ namespace Villora.Api.Persistence.Migrations
                         .HasForeignKey("SessionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Villora.Modules.Commerce.Domain.Order", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

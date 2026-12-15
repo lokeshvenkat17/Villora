@@ -6,7 +6,7 @@ namespace Villora.ArchitectureTests;
 public class ModuleBoundaryTests
 {
     [Fact]
-    public void Exactly_the_twelve_approved_modules_exist_as_projects_and_in_the_solution()
+    public void Exactly_the_approved_modules_exist_as_projects_and_in_the_solution()
     {
         var onDisk = Directory.GetDirectories(RepoLayout.SourceDir, "Villora.Modules.*")
             .Select(d => Path.GetFileName(d)["Villora.Modules.".Length..])
@@ -23,7 +23,7 @@ public class ModuleBoundaryTests
     }
 
     [Fact]
-    public void Module_catalog_lists_the_same_twelve_modules()
+    public void Module_catalog_lists_the_same_approved_modules()
     {
         Assert.Equal(
             RepoLayout.ApprovedModules.Order().ToList(),

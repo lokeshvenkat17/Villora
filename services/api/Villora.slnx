@@ -4,6 +4,7 @@
     <Project Path="src/Villora.Modules.Administration/Villora.Modules.Administration.csproj" />
     <Project Path="src/Villora.Modules.Announcements/Villora.Modules.Announcements.csproj" />
     <Project Path="src/Villora.Modules.Audit/Villora.Modules.Audit.csproj" />
+    <Project Path="src/Villora.Modules.Commerce/Villora.Modules.Commerce.csproj" />
     <Project Path="src/Villora.Modules.Community/Villora.Modules.Community.csproj" />
     <Project Path="src/Villora.Modules.Directory/Villora.Modules.Directory.csproj" />
     <Project Path="src/Villora.Modules.Events/Villora.Modules.Events.csproj" />

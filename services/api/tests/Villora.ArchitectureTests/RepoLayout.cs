@@ -8,6 +8,8 @@ internal static class RepoLayout
     [
         "Identity", "Geography", "Community", "Announcements", "Events", "Directory",
         "Trust", "Moderation", "Media", "Notifications", "Administration", "Audit",
+        // ADR 0009.
+        "Commerce",
     ];
 
     public static string ApiRoot { get; } = FindUp("Villora.slnx");
