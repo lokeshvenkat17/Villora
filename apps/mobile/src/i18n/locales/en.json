@@ -188,7 +188,8 @@
     "reset": "Reset demo data",
     "resetHelp": "This clears your language, village, responses and drafts on this device.",
     "resetConfirm": "Reset",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "signIn": "Sign in (preview)"
   },
   "about": {
     "title": "About this demo",
@@ -224,6 +225,29 @@
       "resident": "Resident (self-declared)",
       "follower": "Follower",
       "nativeAway": "From here, living elsewhere"
+    }
+  },
+  "signIn": {
+    "title": "Sign in (preview)",
+    "previewBadge": "Local preview",
+    "notice": "Preview sign-in does not verify a real phone number. No SMS is sent; use the test number and code set up on this computer.",
+    "unavailable": "Sign-in works only when this app is opened from the Villora API's address (http://localhost:5080). The rest of the demo still works here.",
+    "checking": "Checking whether you are signed in…",
+    "signedIn": "Signed in",
+    "since": "Signed in at {{time}}",
+    "signOut": "Sign out",
+    "phoneLabel": "Mobile number",
+    "sendCode": "Send code",
+    "codeSent": "Enter the code for this number. Nothing was sent by SMS.",
+    "codeLabel": "Code",
+    "verify": "Sign in",
+    "changeNumber": "Change number",
+    "retry": "Try again",
+    "error": {
+      "invalid_phone": "Enter a 10-digit Indian mobile number.",
+      "invalid_code": "That code did not work. Check it and try again.",
+      "throttled": "Too many attempts. Wait a few minutes and try again.",
+      "unavailable": "Sign-in is not available right now. Try again in a moment."
     }
   }
 }

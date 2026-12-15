@@ -40,6 +40,7 @@ const HIDDEN_ROUTES = [
   'directory',
   'profile',
   'about',
+  'sign-in',
 ];
 
 /**

@@ -14,7 +14,7 @@ import { Touchable } from '../../src/components/Touchable';
 import { useDemo } from '../../src/state/DemoStateProvider';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 
-type Destination = '/profile' | '/directory' | '/announcements' | '/events' | '/about';
+type Destination = '/profile' | '/directory' | '/announcements' | '/events' | '/about' | '/sign-in';
 
 function MenuRow({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
@@ -65,6 +65,7 @@ export default function MoreScreen() {
           label={t('more.switchVillage')}
           onPress={() => router.push({ pathname: '/village', params: { mode: 'switch' } })}
         />
+        <MenuRow icon="log-in-outline" label={t('more.signIn')} onPress={go('/sign-in')} />
         <MenuRow icon="flask-outline" label={t('more.about')} onPress={go('/about')} />
       </Card>
 
