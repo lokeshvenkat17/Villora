@@ -14,7 +14,7 @@
     "build:admin": "pnpm --filter @villora/admin run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "demo": "pnpm gen:api-client && pnpm --filter @villora/mobile web",
+    "demo": "pnpm gen:api-client && node scripts/demo.mjs",
     "demo:build": "pnpm gen:api-client && pnpm --filter @villora/mobile web:export",
     "demo:serve": "pnpm --filter @villora/mobile web:serve",
     "test": "pnpm -r --if-present run test"
