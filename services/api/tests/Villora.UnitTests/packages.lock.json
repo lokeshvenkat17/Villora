@@ -255,6 +255,7 @@
       "villora.modules.audit": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.15, )",
           "Villora.SharedKernel": "[1.0.0, )"
         }
       },
@@ -286,6 +287,7 @@
       "villora.modules.identity": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.15, )",
           "Villora.SharedKernel": "[1.0.0, )"
         }
       },
