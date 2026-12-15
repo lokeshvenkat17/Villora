@@ -21,6 +21,7 @@ public static class RateLimitingSetup
     public const string AuthStart = "auth-start";
     public const string AuthExchange = "auth-exchange";
     public const string AuthRefresh = "auth-refresh";
+    public const string CommerceWrite = "commerce";
 
     public static IServiceCollection AddVilloraRateLimiting(this IServiceCollection services)
     {
@@ -33,6 +34,7 @@ public static class RateLimitingSetup
             options.AddPolicy(AuthStart, http => PerClient(http, 20, TimeSpan.FromHours(1)));
             options.AddPolicy(AuthExchange, http => PerClient(http, 30, TimeSpan.FromMinutes(15)));
             options.AddPolicy(AuthRefresh, http => PerClient(http, 60, TimeSpan.FromMinutes(1)));
+            options.AddPolicy(CommerceWrite, http => PerClient(http, 120, TimeSpan.FromMinutes(1)));
         });
         return services;
     }
