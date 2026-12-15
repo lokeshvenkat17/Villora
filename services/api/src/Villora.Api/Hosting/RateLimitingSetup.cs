@@ -17,6 +17,11 @@ public static class RateLimitingSetup
     public const int GeographyBrowsePerMinute = 120;
     public const int GeographySearchPerMinute = 30;
 
+    // Network-bucket limits for sign-in (per-number and per-challenge limits live in the provider).
+    public const string AuthStart = "auth-start";
+    public const string AuthExchange = "auth-exchange";
+    public const string AuthRefresh = "auth-refresh";
+
     public static IServiceCollection AddVilloraRateLimiting(this IServiceCollection services)
     {
         services.AddRateLimiter(options =>
@@ -25,17 +30,23 @@ public static class RateLimitingSetup
             options.OnRejected = WriteRejectionAsync;
             options.AddPolicy(GeographyBrowse, http => PerClient(http, GeographyBrowsePerMinute));
             options.AddPolicy(GeographySearch, http => PerClient(http, GeographySearchPerMinute));
+            options.AddPolicy(AuthStart, http => PerClient(http, 20, TimeSpan.FromHours(1)));
+            options.AddPolicy(AuthExchange, http => PerClient(http, 30, TimeSpan.FromMinutes(15)));
+            options.AddPolicy(AuthRefresh, http => PerClient(http, 60, TimeSpan.FromMinutes(1)));
         });
         return services;
     }
 
     private static RateLimitPartition<string> PerClient(HttpContext http, int permitsPerMinute) =>
+        PerClient(http, permitsPerMinute, TimeSpan.FromMinutes(1));
+
+    private static RateLimitPartition<string> PerClient(HttpContext http, int permits, TimeSpan window) =>
         RateLimitPartition.GetFixedWindowLimiter(
             http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = permitsPerMinute,
-                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = permits,
+                Window = window,
                 QueueLimit = 0,
             });
 
