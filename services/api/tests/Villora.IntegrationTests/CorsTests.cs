@@ -16,7 +16,10 @@ public class CorsTests(WebApplicationFactory<Program> factory) : IClassFixture<W
                 builder.UseEnvironment("Production");
                 builder.ConfigureAppConfiguration((_, config) =>
                     config.AddInMemoryCollection(origins
-                        .Select((origin, index) => KeyValuePair.Create($"Cors:AllowedOrigins:{index}", (string?)origin))));
+                        .Select((origin, index) => KeyValuePair.Create($"Cors:AllowedOrigins:{index}", (string?)origin))
+                        // Production refuses to start without a session hashing key; this one is generated per run.
+                        .Append(KeyValuePair.Create("Identity:TokenHashKey", (string?)Convert.ToBase64String(
+                            System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))))));
             })
             .CreateClient();
 
