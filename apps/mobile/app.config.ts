@@ -36,6 +36,9 @@ const config: ExpoConfig = {
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.VIBRATE',
+      // expo-secure-store adds these for optional biometric unlock, which Villora does not use.
+      'android.permission.USE_BIOMETRIC',
+      'android.permission.USE_FINGERPRINT',
     ],
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon.png',

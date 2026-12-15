@@ -12,10 +12,7 @@ The Android app has the same screens as the web app: real villages, sign-in, Dai
 The APK is signed with a debug key, for direct installation by you only. It is not an app-store build.
 
 
-**Status: no APK has been built or installed.** The build configuration is prepared and partly verified; the
-Gradle build itself has not run because this machine has no JDK or Android SDK. Treat the build commands as
-unverified until you have run them once and recorded the result in the
-[verification record](#verification-record).
+**Status (2026-12-15): the connected preview APK builds in GitHub Actions** (run 49488521480, 96 MB, debug-signed). Its bundle contains the configured API address, the SecureStore session code and the Daily Needs screens, and no fictional villages. **Installing and using it on a phone has not been verified yet.**
 
 ## What has and has not been verified
 
@@ -23,13 +20,13 @@ unverified until you have run them once and recorded the result in the
 |---|---|
 | App identifier `io.github.lokeshvenkat17.villora`, name `Villora`, version `0.1.0`, versionCode 1 | **Verified** in the generated Android project |
 | Adaptive launcher icon (cream "V" and orange sun on `#176B45`) and splash (`#F7FBF4` with the logo) | **Verified** present in the generated project; not yet seen on a device |
-| Release manifest requests only `INTERNET` (overlay, storage and vibrate permissions are removed) | **Verified** in the generated manifest |
+| Release manifest requests only `INTERNET` (overlay, storage, vibrate and biometric permissions are removed) | **Verified** in the built APK |
 | Release build is signed with the debug keystore (installable by sideloading, not store-ready) | **Verified** in generated `build.gradle` |
 | `expo prebuild --platform android` | **Verified** (no SDK needed) |
-| `./gradlew assembleRelease`, producing an `.apk` | **Not run** (needs JDK 17 and the Android SDK) |
+| `./gradlew assembleRelease`, producing an `.apk` | **Verified in GitHub Actions**; not run on this Mac (no JDK or Android SDK) |
 | Install and launch on an emulator or phone | **Not run** |
 | EAS cloud build | **Not run** (needs a free Expo account) |
-| GitHub Actions workflow | **Not run** (never pushed) |
+| GitHub Actions workflow | **Verified**: builds and uploads the APK |
 
 ## Two different things
 
@@ -43,8 +40,7 @@ unverified until you have run them once and recorded the result in the
 Testers need the **standalone** APK. A development build on a tester's phone shows a launcher and cannot
 start without your Metro server.
 
-The standalone APK contains the same demo as the web build: fictional data, no sign-in, no server. A built
-APK has no API address, so it never calls out (it still declares `INTERNET` for later slices).
+The standalone APK contains the same app as the web build and talks to the API address it was built with.
 
 ## Path A (default, no account, ₹0): local Gradle build
 
