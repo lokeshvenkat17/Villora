@@ -70,7 +70,7 @@ jobs:
 
       - name: OpenAPI breaking-change check (oasdiff)
         if: github.event_name == 'pull_request' && steps.base.outputs.found == 'true'
-        uses: oasdiff/oasdiff-action/breaking@14ca7009a63c417dfe27b7c44359c4bcccaf8eee # v0.2.1
+        uses: oasdiff/oasdiff-action/breaking@e121779cea29e45c91eb4c399bc45a53efddf584 # v0.2.6
         with:
           base: ${{ runner.temp }}/base-openapi.json
           revision: contracts/openapi/villora-v1.json
